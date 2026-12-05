@@ -43,7 +43,7 @@ public class CompTeleOpControls {
     public static boolean slowMode(Gamepad driver, Gamepad operator) { return driver.left_bumper; }
 
     // ===== ACTIONS =====
-    // Shoot: hold the DRIVER's right trigger to spin the flywheel at 2100 RPM, release to stop
+    // Shoot: hold the DRIVER's right trigger to spin the flywheel at 1050 RPM, release to stop
     public static boolean shoot(Gamepad driver, Gamepad operator) { return driver.right_trigger > 0.1; }
     // Intake in (900 RPM): hold the DRIVER's left trigger
     public static boolean intakeIn(Gamepad driver, Gamepad operator) { return driver.left_trigger > 0.1; }

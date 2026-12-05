@@ -78,7 +78,7 @@ public class CompTeleOp extends OpMode {
         follower.update();
 
         // --- Actions ---
-        // Shoot: held at Shoot.SHOOT_RPM (2100) while the button is held
+        // Shoot: held at Shoot.SHOOT_RPM (1050) while the button is held
         if (CompTeleOpControls.shoot(driver, operator)) { shoot.spin(); } // Shoot: shoot
         else { shoot.stop(); }
         // Intake: held at Intake.INTAKE_RPM (900), in or out

@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 /*
  * TRACE 3 + SHOOT: shoots first, then drives the Trace 3 route.
  *
- *   1. START: the shoot step (ShootSequence): the shooter spins up to Shoot.SHOOT_RPM (2100), then the intake runs for ShootSequence.INTAKE_SEC
+ *   1. START: the shoot step (ShootSequence): the shooter spins up to Shoot.SHOOT_RPM (1050), then the intake runs for ShootSequence.INTAKE_SEC
  *      (6 s) once SPIN_UP_MIN_SEC (3 s) have passed and the shooter is up to speed, then both are switched off. The robot stays where it is.
  *   2. The robot drives the Trace 3 route exactly as Trace 3 does (same poses, same checks, same safety stops, red / blue switch).
  *
