@@ -67,9 +67,13 @@ Both are on an Expansion Hub motor port (suggested: `intake` port 0, `shoot` por
 
 **Choose the right motor type for each in the configuration** (for example "goBILDA 5203 series" or "REV Core Hex"). The code turns RPM into
 the encoder ticks per second the motor controller needs using that type's ticks per revolution, so a wrong type gives the wrong RPM. If the type
-is "unspecified" the code refuses to run that motor and the screen says so; you can instead type the number into `Shoot.TICKS_PER_REV` /
-`Intake.TICKS_PER_REV` (encoder ticks per revolution of the motor shaft; 0 = use the configured type). The screen also warns if the speed is
-more than the motor can reach (the SDK treats about 85 % of a motor's rated free speed as the most it can hold under load).
+is "unspecified" the code refuses to run that motor and the screen says so.
+
+**The Hub's goBILDA motor type may not match the gear ratio on the motor, and then every RPM is wrong by the ratio between the two** (the screen cannot show it:
+see `docs/subsystems/Shoot.md`). To avoid depending on it, set `Shoot.GEAR_RATIO` / `Intake.GEAR_RATIO` to the ratio printed on the motor (1, 3.7, 5.2, 13.7, 19.2,
+26.9, 50.9, 99.5 or 139): the code then uses goBILDA's spec (`YellowJacket.java`). Or measure the ticks per revolution with the hand-turn check in Test Shoot /
+Test Intake and put it in `Shoot.TICKS_PER_REV` / `Intake.TICKS_PER_REV`. The screen also warns if the speed is
+more than the motor can reach (about 85 % of the rated free speed when the Hub's motor type is used, 90 % of goBILDA's spec free speed when `GEAR_RATIO` is set).
 
 The **Limelight** (`limelight`, Ethernet device) is only used by the vision OpModes; add it to the config only if you run those.
 

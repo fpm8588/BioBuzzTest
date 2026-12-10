@@ -47,6 +47,8 @@ public class ShootSequence {
     public void initTelemetry() {
         opMode.telemetry.addLine(String.format("Shoot: shooter at %.0f RPM, %.1f s later the intake at %.0f RPM for %.1f s, then both off.",
                 Shoot.SHOOT_RPM, SPIN_UP_MIN_SEC, Intake.INTAKE_RPM, INTAKE_SEC));
+        opMode.telemetry.addData("shoot motor", shoot.describe());
+        opMode.telemetry.addData("intake motor", intake.describe());
         if (shoot.problem() != null) opMode.telemetry.addData("SHOOT PROBLEM", shoot.problem());
         if (intake.problem() != null) opMode.telemetry.addData("INTAKE PROBLEM", intake.problem());
     }

@@ -19,13 +19,19 @@ public class Intake {
     /** true if "in" spins the wrong way: flip it here instead of swapping wires. */
     public static boolean REVERSED = false;
 
-    /** Encoder ticks per revolution of the motor shaft. 0 = take it from the motor type chosen in the Driver Hub configuration (best). */
+    /**
+     * The gear ratio printed on the goBILDA Yellow Jacket (1, 3.7, 5.2, 13.7, 19.2, 26.9, 50.9, 99.5 or 139): the encoder counts per revolution and the
+     * top speed are then taken from goBILDA's spec (YellowJacket.java), whatever motor type the Driver Hub configuration says. 0 = not given.
+     */
+    public static double GEAR_RATIO = 0;
+
+    /** Encoder ticks per OUTPUT revolution, if you measured them (Test Intake: X, turn the wheel one turn by hand). Wins over GEAR_RATIO. 0 = not given. */
     public static double TICKS_PER_REV = 0;
 
     private final VelocityMotor motor;
 
     public Intake(HardwareMap hardwareMap) {
-        motor = new VelocityMotor(hardwareMap, MOTOR_NAME, REVERSED, TICKS_PER_REV, false);
+        motor = new VelocityMotor(hardwareMap, MOTOR_NAME, REVERSED, GEAR_RATIO, TICKS_PER_REV, false);
     }
 
     /** Run inward at INTAKE_RPM. */
@@ -51,5 +57,19 @@ public class Intake {
     /** null if all is well, else what is wrong with the motor set-up (for the screen). */
     public String problem() {
         return motor.problem(INTAKE_RPM);
+    }
+
+    /** Where the ticks per revolution came from and its value, for the screen. */
+    public String describe() {
+        return motor.describe();
+    }
+
+    /** Raw encoder count since zeroTicks(): turn the wheel exactly one revolution by hand to measure the ticks per revolution. */
+    public double ticks() {
+        return motor.ticks();
+    }
+
+    public void zeroTicks() {
+        motor.zeroTicks();
     }
 }

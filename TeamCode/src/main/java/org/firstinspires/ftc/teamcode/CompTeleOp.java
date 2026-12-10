@@ -104,6 +104,7 @@ public class CompTeleOp extends OpMode {
         String shootProblem = shoot.problem(), intakeProblem = intake.problem();
         if (shootProblem != null) telemetry.addData("SHOOT PROBLEM", shootProblem);
         if (intakeProblem != null) telemetry.addData("INTAKE PROBLEM", intakeProblem);
+        telemetry.addData("shoot / intake ticks per rev", "%s | %s", shoot.describe(), intake.describe());
         telemetry.addData("shoot RPM", "%.0f (target %.0f)%s", shoot.getRpm(), Shoot.SHOOT_RPM, shoot.isAtSpeed() ? "  READY" : "");
         telemetry.addData("intake RPM", "%.0f (target %.0f)", intake.getRpm(), Intake.INTAKE_RPM);
         telemetry.addData("drive mode", CompTeleOpControls.FIELD_CENTRIC ? "FIELD-centric" : "ROBOT-centric");

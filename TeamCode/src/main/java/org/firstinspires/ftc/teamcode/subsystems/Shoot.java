@@ -22,14 +22,24 @@ public class Shoot {
     /** true if the wheel throws the wrong way: flip it here instead of swapping wires. */
     public static boolean REVERSED = false;
 
-    /** Encoder ticks per revolution of the motor shaft. 0 = take it from the motor type chosen in the Driver Hub configuration (best). */
+    /**
+     * The gear ratio printed on the goBILDA Yellow Jacket (1, 3.7, 5.2, 13.7, 19.2, 26.9, 50.9, 99.5 or 139): the encoder counts per revolution and the
+     * top speed are then taken from goBILDA's spec (YellowJacket.java), whatever motor type the Driver Hub configuration says. 0 = not given.
+     * Needed if the shooter runs at the wrong speed: a configuration that names a different gearbox makes every RPM wrong.
+     */
+    public static double GEAR_RATIO = 0;
+
+    /**
+     * Encoder ticks per OUTPUT revolution, if you measured them (Test Shoot: X, turn the wheel exactly one turn by hand, read the raw ticks). Wins over
+     * GEAR_RATIO. 0 = not given: then GEAR_RATIO, and failing that the motor type in the Driver Hub configuration, is used.
+     */
     public static double TICKS_PER_REV = 0;
 
     private final VelocityMotor motor;
     private double targetRpm;
 
     public Shoot(HardwareMap hardwareMap) {
-        motor = new VelocityMotor(hardwareMap, MOTOR_NAME, REVERSED, TICKS_PER_REV, true);
+        motor = new VelocityMotor(hardwareMap, MOTOR_NAME, REVERSED, GEAR_RATIO, TICKS_PER_REV, true);
     }
 
     /** Spin the flywheel up to SHOOT_RPM. */
@@ -57,5 +67,19 @@ public class Shoot {
     /** null if all is well, else what is wrong with the motor set-up (for the screen). */
     public String problem() {
         return motor.problem(SHOOT_RPM);
+    }
+
+    /** Where the ticks per revolution came from and its value, for the screen, e.g. "28.0 ticks/rev (goBILDA spec, 1.0:1)". */
+    public String describe() {
+        return motor.describe();
+    }
+
+    /** Raw encoder count since zeroTicks(): turn the wheel exactly one revolution by hand to measure the ticks per revolution. */
+    public double ticks() {
+        return motor.ticks();
+    }
+
+    public void zeroTicks() {
+        motor.zeroTicks();
     }
 }

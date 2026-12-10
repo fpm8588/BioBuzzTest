@@ -29,10 +29,21 @@ The shooter: one flywheel motor held at 1050 RPM. It runs on velocity (the motor
 
 - `SHOOT_RPM` = 1050
 - `AT_SPEED_TOLERANCE_RPM` = 100
-- `REVERSED` = false, `TICKS_PER_REV` = 0 (use the configured motor type) - both read when the Shoot is created, i.e. at INIT
+- `GEAR_RATIO` = 0 - the gear ratio printed on the goBILDA Yellow Jacket (1, 3.7, 5.2, 13.7, 19.2, 26.9, 50.9, 99.5 or 139). When set, the encoder counts per
+  revolution and the top speed come from goBILDA's spec (`YellowJacket.java`) and the Driver Hub motor type is ignored. **Set this if the shooter runs at the wrong speed.**
+- `TICKS_PER_REV` = 0 - ticks per output revolution you measured (see below); wins over `GEAR_RATIO`. 0 = not given.
+- `REVERSED` = false. All three are read when the Shoot is created, i.e. at INIT.
+
+Order used for the ticks per revolution: `TICKS_PER_REV`, then `GEAR_RATIO`, then the motor type in the Driver Hub configuration (the old behaviour, and still the default).
 
 ## Notes
 
-- The measured RPM on the screen is the check: it should settle at about 1050. If it sits well under 1050 with the trigger held, the motor
-  cannot reach it (the screen warns when it can tell) or its ticks per revolution is wrong.
+- **The measured RPM on the screen is NOT a check of the ticks per revolution.** It is worked out with the same number as the speed command, so if that number
+  is wrong the wheel really spins wrong (too fast if the number is too big) while the screen looks plausible or just reads low. The Test Shoot screen shows
+  "ticks/rev in use" and where it came from; the INIT screens of the shoot autos and the TeleOp screen show it too.
+- **Hand-turn check (once, motor stopped):** Test Shoot, press X (zeroes the raw count), turn the flywheel by hand exactly ONE full turn, read "raw encoder ticks".
+  That is the true ticks per revolution. A goBILDA 1:1 reads about 28, 3.7:1 about 104, 13.7:1 about 384. If it does not match "ticks/rev in use", set
+  `Shoot.GEAR_RATIO` to the ratio on the motor (or put the number you measured in `Shoot.TICKS_PER_REV`) and INIT again.
+- The RPM is the speed of the motor's OUTPUT shaft. If a belt or gears sit between the motor and the flywheel, the wheel turns at a different speed.
+- The conversion is the standard one (REV and FTC docs, public goBILDA flywheel code): ticks per second = RPM / 60 x ticks per output revolution.
 - Replaces the old two-wheel `Shooter` (`shoot1`, `shoot2`, ticks per second presets) and the shot-angle Adjustor, which are gone.

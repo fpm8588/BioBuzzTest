@@ -27,7 +27,10 @@ The intake: one motor held at 900 RPM, in or out. It runs on velocity (the motor
 ## Tuning (Panels)
 
 - `INTAKE_RPM` = 900
-- `REVERSED` = false, `TICKS_PER_REV` = 0 (use the configured motor type) - both read when the Intake is created, i.e. at INIT
+- `GEAR_RATIO` = 0 - the gear ratio printed on the goBILDA Yellow Jacket (1, 3.7, 5.2, 13.7, 19.2, 26.9, 50.9, 99.5 or 139): ticks per revolution and top speed then come
+  from goBILDA's spec instead of the Driver Hub motor type.
+- `TICKS_PER_REV` = 0 - ticks per output revolution you measured (Test Intake: X, turn the shaft one full turn by hand, read the raw ticks); wins over `GEAR_RATIO`.
+- `REVERSED` = false. All read when the Intake is created, i.e. at INIT. Same hand-turn check and caveats as `docs/subsystems/Shoot.md`.
 
 ## Notes
 
