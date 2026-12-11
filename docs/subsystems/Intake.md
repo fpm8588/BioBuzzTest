@@ -31,6 +31,7 @@ The intake: one motor held at 900 RPM, in or out. It runs on velocity (the motor
   from goBILDA's spec instead of the Driver Hub motor type.
 - `TICKS_PER_REV` = 0 - ticks per output revolution you measured (Test Intake: X, turn the shaft one full turn by hand, read the raw ticks); wins over `GEAR_RATIO`.
 - `SET_VELOCITY_PIDF` = true - used only when `GEAR_RATIO` is set: gives the hub's velocity controller gains from the motor's spec (see `docs/subsystems/Shoot.md`).
+- `ENCODER_REVERSED` = false, `SPEED_KP_RATIO` = 1.0, `SPEED_KI_RATIO` = 1.0 - same as the Shoot's (see `docs/subsystems/Shoot.md`): set `ENCODER_REVERSED` to true, with `GEAR_RATIO`, if the cut-off says this motor's encoder counts the wrong way.
 - `REVERSED` = false. All read when the Intake is created, i.e. at INIT. Same hand-turn check and caveats as `docs/subsystems/Shoot.md`.
 
 ## Safety cut-off

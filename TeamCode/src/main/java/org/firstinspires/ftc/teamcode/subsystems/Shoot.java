@@ -43,11 +43,22 @@ public class Shoot {
      */
     public static boolean SET_VELOCITY_PIDF = true;
 
+    /**
+     * true if this motor's ENCODER counts the opposite way to the way the motor drives (the SHOOT PROBLEM / INTAKE PROBLEM message says "the encoder counts the
+     * WRONG WAY"). REVERSED cannot fix that (it flips the drive and the encoder together) and the hub's own speed control would run away at full power, so with
+     * this on the code holds the speed itself, with the sign turned round (VelocityMotor). Needs GEAR_RATIO (for the motor's top speed). Read at INIT.
+     */
+    public static boolean ENCODER_REVERSED = true;
+
+    /** Software speed control (only with ENCODER_REVERSED): P and I gains as multiples of the feedforward gain. Live-editable. Raise P for a stiffer hold, lower it if the speed hunts. */
+    public static double SPEED_KP_RATIO = 1.0;
+    public static double SPEED_KI_RATIO = 1.0;
+
     private final VelocityMotor motor;
     private double targetRpm;
 
     public Shoot(HardwareMap hardwareMap) {
-        motor = new VelocityMotor(hardwareMap, MOTOR_NAME, REVERSED, GEAR_RATIO, TICKS_PER_REV, true, SET_VELOCITY_PIDF);
+        motor = new VelocityMotor(hardwareMap, MOTOR_NAME, REVERSED, GEAR_RATIO, TICKS_PER_REV, true, SET_VELOCITY_PIDF, ENCODER_REVERSED);
     }
 
     /** Spin the flywheel up to SHOOT_RPM. */
@@ -77,6 +88,7 @@ public class Shoot {
      * moment after starting (usually: the encoder cable is not plugged into this motor's port), the motor is stopped and problem() says why.
      */
     public void update() {
+        motor.setGains(SPEED_KP_RATIO, SPEED_KI_RATIO);
         motor.update();
     }
 
