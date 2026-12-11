@@ -14,6 +14,7 @@ public class Intake {
     public static final String MOTOR_NAME = "intake";
 
     // --- Tunable constants (live-editable in Panels; the two REVERSED / TICKS ones are read when the Intake is created) ---
+    public static double INTAKE_RPM = 900;
 
     /** true if "in" spins the wrong way: flip it here instead of swapping wires. */
     public static boolean REVERSED = false;
