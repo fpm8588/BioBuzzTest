@@ -32,6 +32,11 @@ The intake: one motor held at 900 RPM, in or out. It runs on velocity (the motor
 - `TICKS_PER_REV` = 0 - ticks per output revolution you measured (Test Intake: X, turn the shaft one full turn by hand, read the raw ticks); wins over `GEAR_RATIO`.
 - `REVERSED` = false. All read when the Intake is created, i.e. at INIT. Same hand-turn check and caveats as `docs/subsystems/Shoot.md`.
 
+## Safety cut-off
+
+Same as the Shoot's (see `docs/subsystems/Shoot.md`): `Intake.update()` is called every loop and switches the motor off, with an INTAKE PROBLEM line saying why, if it
+runs far faster than asked or is not turning at the asked speed (encoder not read, jam, wrong `REVERSED`). It re-arms when the button is released.
+
 ## Notes
 
 - 900 RPM at the motor shaft needs a motor that can reach it. A motor with a gearbox rated around 435 RPM or less cannot (the screen warns).
