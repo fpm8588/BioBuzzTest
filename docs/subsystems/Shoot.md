@@ -36,6 +36,18 @@ The shooter: one flywheel motor held at 600 RPM. It runs on velocity (the motor 
 
 Order used for the ticks per revolution: `TICKS_PER_REV`, then `GEAR_RATIO`, then the motor type in the Driver Hub configuration. The shooter now has `GEAR_RATIO` = 1, so it no longer depends on the Hub's motor type; the intake still does until its ratio is set.
 
+## Safety cut-off (stops a runaway shooter)
+
+`Shoot.update()` is called every loop (TeleOp, Test Shoot, the shoot step of Trace 3 Shoot and Trace 4). It switches the motor OFF, and shows a SHOOT PROBLEM
+line saying why, if:
+
+- the wheel turns far faster than asked (more than 1.5 x the target + 150 RPM for 0.3 s): the speed feedback or the ticks per revolution is wrong;
+- or, from 0.7 s after it was asked to run, it reads under 25 % of the asked speed (or negative) for 0.3 s: **usually the encoder cable is not plugged
+  into the shoot motor's port**, so the controller never sees any speed and pushes harder and harder to full power; or the wheel is jammed; or `REVERSED` is wrong.
+
+After a cut-off the motor stays off until the trigger is released (`stop()`), the warning stays on the screen until it has run properly again, and in
+the autos the shoot step is skipped and the route goes on. While all is well it sends nothing to the hub. The Intake has the same cut-off.
+
 ## Notes
 
 - **The measured RPM on the screen is NOT a check of the ticks per revolution.** It is worked out with the same number as the speed command, so if that number

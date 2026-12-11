@@ -32,6 +32,7 @@ public class TestIntake extends OpMode {
         if (gamepad1.backWasPressed()) intake.stop();
         if (gamepad1.xWasPressed()) intake.zeroTicks();
 
+        intake.update();
         String problem = intake.problem();
         if (problem != null) telemetry.addData("PROBLEM", problem);
         telemetry.addData("ticks/rev in use", intake.describe());

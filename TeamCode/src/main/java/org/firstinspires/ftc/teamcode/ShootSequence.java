@@ -59,18 +59,28 @@ public class ShootSequence {
 
         // 1. Shooter on. Wait at least SPIN_UP_MIN_SEC, and then until it is up to speed (but no longer than SPIN_UP_MAX_SEC).
         shoot.spin();
-        while (opMode.opModeIsActive() && (timer.seconds() < SPIN_UP_MIN_SEC || (timer.seconds() < SPIN_UP_MAX_SEC && !shoot.isAtSpeed()))) {
+        while (opMode.opModeIsActive() && !shoot.isTripped() && (timer.seconds() < SPIN_UP_MIN_SEC || (timer.seconds() < SPIN_UP_MAX_SEC && !shoot.isAtSpeed()))) {
+            shoot.update();
             opMode.telemetry.addData("state", "spinning up the shooter: %.1f s", timer.seconds());
             opMode.telemetry.addData("shoot RPM", "%.0f (target %.0f)", shoot.getRpm(), Shoot.SHOOT_RPM);
             opMode.telemetry.update();
             opMode.sleep(20);
         }
         if (!opMode.opModeIsActive()) return; // STOP was pressed: stop() switches the shooter off
+        if (shoot.isTripped()) {
+            // The safety cut-off stopped the shooter (see SHOOT PROBLEM): feeding the intake would be pointless, so skip the step and go on.
+            opMode.telemetry.addData("SHOOT PROBLEM", shoot.problem());
+            opMode.telemetry.update();
+            stop();
+            return;
+        }
 
         // 2. Intake on for INTAKE_SEC, shooter still spinning.
         timer.reset();
         intake.intakeIn();
-        while (opMode.opModeIsActive() && timer.seconds() < INTAKE_SEC) {
+        while (opMode.opModeIsActive() && !shoot.isTripped() && timer.seconds() < INTAKE_SEC) {
+            shoot.update();
+            intake.update();
             opMode.telemetry.addData("state", "intake running: %.1f s left", Math.max(0, INTAKE_SEC - timer.seconds()));
             opMode.telemetry.addData("shoot RPM", "%.0f (target %.0f)", shoot.getRpm(), Shoot.SHOOT_RPM);
             opMode.telemetry.addData("intake RPM", "%.0f (target %.0f)", intake.getRpm(), Intake.INTAKE_RPM);

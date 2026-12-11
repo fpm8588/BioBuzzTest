@@ -32,6 +32,7 @@ public class TestShoot extends OpMode {
         if (gamepad1.bWasPressed() || gamepad1.backWasPressed()) shoot.stop();
         if (gamepad1.xWasPressed()) shoot.zeroTicks();
 
+        shoot.update();
         String problem = shoot.problem();
         if (problem != null) telemetry.addData("PROBLEM", problem);
         telemetry.addData("ticks/rev in use", shoot.describe());

@@ -88,6 +88,8 @@ public class CompTeleOp extends OpMode {
         else { intake.stop(); }
         if (intakeInNow && !intakeInPrev) { stats.recordIntakeCycle(); }
         intakeInPrev = intakeInNow;
+        shoot.update();   // safety cut-off: stops a shooter that runs away or is not turning (see SHOOT PROBLEM)
+        intake.update();
 
         // --- Automations ---
         if (CompTeleOpControls.resetHeading(driver, operator)) resetHeading();

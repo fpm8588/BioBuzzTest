@@ -65,6 +65,19 @@ public class Shoot {
         return targetRpm != 0 && Math.abs(motor.getRpm() - targetRpm) <= AT_SPEED_TOLERANCE_RPM;
     }
 
+    /**
+     * Safety cut-off: call EVERY loop while it may be running. If the wheel runs far faster than asked, or is not turning at the asked speed a
+     * moment after starting (usually: the encoder cable is not plugged into this motor's port), the motor is stopped and problem() says why.
+     */
+    public void update() {
+        motor.update();
+    }
+
+    /** true while the safety cut-off has the motor stopped (until stop() is called). */
+    public boolean isTripped() {
+        return motor.isTripped();
+    }
+
     /** null if all is well, else what is wrong with the motor set-up (for the screen). */
     public String problem() {
         return motor.problem(SHOOT_RPM);
