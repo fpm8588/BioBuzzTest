@@ -1,6 +1,6 @@
 # Intake
 
-The intake: one motor held at 900 RPM, in or out. It runs on velocity (the motor controller holds the speed), not on power.
+The intake: one motor held at 50 RPM, in or out. It runs on velocity (the motor controller holds the speed), not on power.
 
 - **Package:** `org.firstinspires.ftc.teamcode.subsystems`
 - **Source:** `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystems/Intake.java` (uses `VelocityMotor.java`, shared with the Shoot)
@@ -26,7 +26,7 @@ The intake: one motor held at 900 RPM, in or out. It runs on velocity (the motor
 
 ## Tuning (Panels)
 
-- `INTAKE_RPM` = 900
+- `INTAKE_RPM` = 50
 - `GEAR_RATIO` = 0 - the gear ratio printed on the goBILDA Yellow Jacket (1, 3.7, 5.2, 13.7, 19.2, 26.9, 50.9, 99.5 or 139): ticks per revolution and top speed then come
   from goBILDA's spec instead of the Driver Hub motor type.
 - `TICKS_PER_REV` = 0 - ticks per output revolution you measured (Test Intake: X, turn the shaft one full turn by hand, read the raw ticks); wins over `GEAR_RATIO`.
@@ -41,6 +41,6 @@ runs far faster than asked or is not turning at the asked speed (encoder not rea
 
 ## Notes
 
-- 900 RPM at the motor shaft needs a motor that can reach it. A motor with a gearbox rated around 435 RPM or less cannot (the screen warns).
+- 50 RPM is a slow start on purpose; raise `INTAKE_RPM` in Panels in steps.
   Check the measured RPM on the screen.
 - Replaces the old power-controlled intake (0.6 power).

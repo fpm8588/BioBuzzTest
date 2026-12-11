@@ -45,9 +45,9 @@ public class CompTeleOpControls {
     // ===== ACTIONS =====
     // Shoot: hold the DRIVER's right trigger to spin the flywheel at 600 RPM, release to stop
     public static boolean shoot(Gamepad driver, Gamepad operator) { return driver.right_trigger > 0.1; }
-    // Intake in (900 RPM): hold the DRIVER's left trigger
+    // Intake in (50 RPM): hold the DRIVER's left trigger
     public static boolean intakeIn(Gamepad driver, Gamepad operator) { return driver.left_trigger > 0.1; }
-    // Intake out / reject (900 RPM the other way): hold
+    // Intake out / reject (50 RPM the other way): hold
     public static boolean intakeOut(Gamepad driver, Gamepad operator) { return driver.dpad_left; }
 
     // ===== AUTOMATION TRIGGERS =====

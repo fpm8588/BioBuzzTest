@@ -5,7 +5,7 @@ Read these before writing OpModes so you know each subsystem's hardware, config 
 
 | Subsystem | Summary |
 | --- | --- |
-| [Intake](subsystems\Intake.md) | Single-motor intake (`intake`) held at 900 RPM |
+| [Intake](subsystems\Intake.md) | Single-motor intake (`intake`) held at 50 RPM |
 | [Limelight](subsystems\Limelight.md) | <!-- @ftc-toolchain generated: subsystem-doc — scaffolded; team edits expected --> |
 | [Shoot](subsystems\Shoot.md) | Single flywheel motor (`shoot`) held at 600 RPM |
 | [RobotHealthMonitor](subsystems\RobotHealthMonitor.md) | Live power/health dashboard + field position, hosted via Panels |

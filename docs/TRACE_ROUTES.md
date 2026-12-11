@@ -78,7 +78,7 @@ Shoots first, then drives the Trace 3 route (it extends `Trace3`, so it has the 
 
 1. START: the shooter spins up to `Shoot.SHOOT_RPM` (600). The robot stays put.
 2. The intake starts when at least `SPIN_UP_MIN_SEC` = 3 s have passed since the shooter started AND the shooter is up to speed (or
-   `SPIN_UP_MAX_SEC` = 5 s has passed, whichever is first). It then runs in at `Intake.INTAKE_RPM` (900) for `INTAKE_SEC` = 6 s.
+   `SPIN_UP_MAX_SEC` = 5 s has passed, whichever is first). It then runs in at `Intake.INTAKE_RPM` (50) for `INTAKE_SEC` = 6 s.
 3. Both are switched off.
 4. The Trace 3 route runs. The route timeout and start delay count from here.
 
