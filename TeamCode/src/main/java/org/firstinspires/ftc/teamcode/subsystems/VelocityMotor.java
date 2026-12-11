@@ -27,6 +27,25 @@ final class VelocityMotor {
     private final String setupError;     // null if the ticks per revolution could be worked out
     private double ticksOffset;          // so the raw count can be zeroed in software
 
+    // --- safety cut-off (see update()) ---
+    /** The motor is cut if it runs faster than this multiple of the asked speed (plus OVERSPEED_MARGIN_RPM) for OVERSPEED_PERSIST_SEC. */
+    static final double OVERSPEED_FACTOR = 1.5;
+    static final double OVERSPEED_MARGIN_RPM = 150;
+    static final double OVERSPEED_PERSIST_SEC = 0.3;
+    /** ... or if, from NO_SPEED_GRACE_SEC after it was asked to run, it turns slower than this fraction of the asked speed (or the wrong way) for NO_SPEED_PERSIST_SEC. */
+    static final double NO_SPEED_FRACTION = 0.25;
+    static final double NO_SPEED_GRACE_SEC = 0.7;
+    static final double NO_SPEED_PERSIST_SEC = 0.3;
+    /** Healthy again once it has reached this fraction of the asked speed. */
+    static final double HEALTHY_FRACTION = 0.5;
+
+    private double targetRpm;            // 0 = not asked to run
+    private double runningSince = -1;    // seconds, when it was asked to run
+    private double overSince = -1, lowSince = -1;
+    private boolean tripped;             // the cut-off has stopped the motor; cleared by stop()
+    private String tripMessage;          // why, shown on the screen until the motor runs healthily again
+    private final String label;
+
     /**
      * @param gearRatio           the Yellow Jacket's printed gear ratio (1, 3.7, 13.7 ...); 0 or less = not given
      * @param ticksPerRevOverride encoder ticks per OUTPUT revolution to use; 0 or less = not given
@@ -34,6 +53,7 @@ final class VelocityMotor {
      */
     VelocityMotor(HardwareMap hardwareMap, String name, boolean reversed, double gearRatio, double ticksPerRevOverride, boolean floatWhenStopped) {
         motor = hardwareMap.get(DcMotorEx.class, name);
+        label = name;
         motor.setDirection(reversed ? DcMotorSimple.Direction.REVERSE : DcMotorSimple.Direction.FORWARD);
         motor.setZeroPowerBehavior(floatWhenStopped ? DcMotor.ZeroPowerBehavior.FLOAT : DcMotor.ZeroPowerBehavior.BRAKE);
         motor.setMode(DcMotor.RunMode.RUN_USING_ENCODER); // velocity control needs the encoder
@@ -67,6 +87,7 @@ final class VelocityMotor {
 
     /** null if all is well, else what is wrong (shown on the screen). */
     String problem(double requestedRpm) {
+        if (tripMessage != null) return tripMessage;
         if (setupError != null) return setupError;
         if (ticksPerRev <= 0) {
             return "no ticks per revolution known: set GEAR_RATIO or TICKS_PER_REV, or choose this motor's type in the Driver Hub configuration";
@@ -79,11 +100,70 @@ final class VelocityMotor {
 
     /** Run at this speed (negative = the other way). Does nothing, and stops the motor, if the ticks per revolution are not known. */
     void setRpm(double rpm) {
-        if (ticksPerRev <= 0) {
-            motor.setPower(0);
+        if (ticksPerRev <= 0 || tripped) {
+            motor.setPower(0);   // refuses to run: unknown ticks per revolution, or the cut-off has stopped it (stop() re-arms it)
             return;
         }
+        if (rpm != targetRpm || runningSince < 0) {
+            runningSince = now();
+            overSince = -1;
+            lowSince = -1;
+        }
+        targetRpm = rpm;
         motor.setVelocity(rpm * ticksPerRev / 60.0);
+    }
+
+    private static double now() {
+        return System.nanoTime() / 1e9;
+    }
+
+    /**
+     * Safety cut-off. CALL THIS EVERY LOOP while the motor may be running (it only looks at the clock and the measured speed; it sends nothing
+     * to the hub while all is well). It switches the motor off, and says why on the screen, if:
+     *   - the wheel turns far faster than asked: the speed feedback or the ticks per revolution is wrong, and the motor would run away; or
+     *   - the wheel is not turning at the asked speed (or is turning the wrong way) a moment after it was asked to run: usually the ENCODER
+     *     is not being read (cable not plugged into this motor's port), so the controller pushes harder and harder, or the wheel is jammed.
+     * After a cut-off the motor stays off until stop() is called (release the trigger), then it can be tried again.
+     */
+    void update() {
+        if (tripped || targetRpm == 0 || ticksPerRev <= 0 || runningSince < 0) return;
+        double t = now();
+        double asked = Math.abs(targetRpm);
+        double along = getRpm() * Math.signum(targetRpm);   // measured speed in the asked direction
+
+        if (along > OVERSPEED_FACTOR * asked + OVERSPEED_MARGIN_RPM) {
+            if (overSince < 0) overSince = t;
+            if (t - overSince >= OVERSPEED_PERSIST_SEC) {
+                trip(String.format("%s: turning %.0f RPM but only %.0f was asked for. Stopped. The encoder count or the ticks per revolution (GEAR_RATIO) is wrong, or the encoder is loose or reversed.", label, along, asked));
+                return;
+            }
+        } else {
+            overSince = -1;
+        }
+
+        if (t - runningSince >= NO_SPEED_GRACE_SEC) {
+            if (along < NO_SPEED_FRACTION * asked) {
+                if (lowSince < 0) lowSince = t;
+                if (t - lowSince >= NO_SPEED_PERSIST_SEC) {
+                    trip(String.format("%s: reads %.0f RPM, %.0f asked for, %.1f s after starting. Stopped. Most likely the ENCODER CABLE is not plugged into this motor's port (so the controller keeps pushing harder); otherwise the wheel is jammed or REVERSED is wrong.", label, along, asked, t - runningSince));
+                }
+            } else {
+                lowSince = -1;
+            }
+        }
+
+        if (tripMessage != null && along >= HEALTHY_FRACTION * asked) tripMessage = null;   // it ran properly: forget the old warning
+    }
+
+    private void trip(String message) {
+        tripped = true;
+        tripMessage = message;
+        motor.setPower(0);
+    }
+
+    /** true while the safety cut-off has the motor stopped (until stop() is called). */
+    boolean isTripped() {
+        return tripped;
     }
 
     /** Measured speed in RPM (negative = running the other way). 0 if the ticks per revolution are not known. */
@@ -93,6 +173,11 @@ final class VelocityMotor {
 
     void stop() {
         motor.setPower(0);
+        targetRpm = 0;
+        runningSince = -1;
+        overSince = -1;
+        lowSince = -1;
+        tripped = false;   // re-armed: the next setRpm() may run (tripMessage stays until it runs healthily)
     }
 
     /** The ticks per output revolution in use. */
