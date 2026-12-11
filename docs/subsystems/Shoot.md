@@ -1,7 +1,7 @@
 # Shoot
 
-The shooter: one flywheel motor held at 1050 RPM. It runs on velocity (the motor controller holds the speed), not on power, so it stays near
-1050 as the battery drains and when a game piece loads it.
+The shooter: one flywheel motor held at 600 RPM. It runs on velocity (the motor controller holds the speed), not on power, so it stays near
+600 as the battery drains and when a game piece loads it.
 
 - **Package:** `org.firstinspires.ftc.teamcode.subsystems`
 - **Source:** `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystems/Shoot.java` (uses `VelocityMotor.java`, shared with the Intake)
@@ -27,14 +27,14 @@ The shooter: one flywheel motor held at 1050 RPM. It runs on velocity (the motor
 
 ## Tuning (Panels)
 
-- `SHOOT_RPM` = 1050
+- `SHOOT_RPM` = 600 (10% of the 1:1 motor's 6000 RPM free speed; starts slow on purpose, raise it in steps)
 - `AT_SPEED_TOLERANCE_RPM` = 100
-- `GEAR_RATIO` = 0 - the gear ratio printed on the goBILDA Yellow Jacket (1, 3.7, 5.2, 13.7, 19.2, 26.9, 50.9, 99.5 or 139). When set, the encoder counts per
+- `GEAR_RATIO` = 1 (the shooter is a 1:1) - the gear ratio printed on the goBILDA Yellow Jacket (1, 3.7, 5.2, 13.7, 19.2, 26.9, 50.9, 99.5 or 139). When set, the encoder counts per
   revolution and the top speed come from goBILDA's spec (`YellowJacket.java`) and the Driver Hub motor type is ignored. **Set this if the shooter runs at the wrong speed.**
 - `TICKS_PER_REV` = 0 - ticks per output revolution you measured (see below); wins over `GEAR_RATIO`. 0 = not given.
 - `REVERSED` = false. All three are read when the Shoot is created, i.e. at INIT.
 
-Order used for the ticks per revolution: `TICKS_PER_REV`, then `GEAR_RATIO`, then the motor type in the Driver Hub configuration (the old behaviour, and still the default).
+Order used for the ticks per revolution: `TICKS_PER_REV`, then `GEAR_RATIO`, then the motor type in the Driver Hub configuration. The shooter now has `GEAR_RATIO` = 1, so it no longer depends on the Hub's motor type; the intake still does until its ratio is set.
 
 ## Notes
 

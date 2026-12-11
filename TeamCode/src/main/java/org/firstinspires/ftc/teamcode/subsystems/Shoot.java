@@ -4,7 +4,7 @@ import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 /**
- * The shooter: one flywheel motor held at SHOOT_RPM (1050), on velocity control (the motor controller holds the speed).
+ * The shooter: one flywheel motor held at SHOOT_RPM (600), on velocity control (the motor controller holds the speed).
  * Works the same from any OpMode, autonomous or teleop: create it with the hardware map, call spin() / stop().
  */
 @Configurable
@@ -14,7 +14,8 @@ public class Shoot {
     public static final String MOTOR_NAME = "shoot";
 
     // --- Tunable constants (live-editable in Panels; the two REVERSED / TICKS ones are read when the Shoot is created) ---
-    public static double SHOOT_RPM = 1050;
+    /** Target speed, RPM. Starts slow on purpose: 600 is 10% of the 1:1 motor's 6000 RPM free speed. Raise it in steps once it behaves. */
+    public static double SHOOT_RPM = 600;
 
     /** The flywheel counts as up to speed when it is within this many RPM of SHOOT_RPM. */
     public static double AT_SPEED_TOLERANCE_RPM = 100;
@@ -27,7 +28,7 @@ public class Shoot {
      * top speed are then taken from goBILDA's spec (YellowJacket.java), whatever motor type the Driver Hub configuration says. 0 = not given.
      * Needed if the shooter runs at the wrong speed: a configuration that names a different gearbox makes every RPM wrong.
      */
-    public static double GEAR_RATIO = 0;
+    public static double GEAR_RATIO = 1; // the shooter motor is a 1:1 (28 ticks per revolution, 6000 RPM free speed)
 
     /**
      * Encoder ticks per OUTPUT revolution, if you measured them (Test Shoot: X, turn the wheel exactly one turn by hand, read the raw ticks). Wins over

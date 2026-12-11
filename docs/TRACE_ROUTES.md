@@ -76,7 +76,7 @@ Four straight lines, exactly as exported (nothing changed).
 
 Shoots first, then drives the Trace 3 route (it extends `Trace3`, so it has the same poses, checks and safety stops).
 
-1. START: the shooter spins up to `Shoot.SHOOT_RPM` (1050). The robot stays put.
+1. START: the shooter spins up to `Shoot.SHOOT_RPM` (600). The robot stays put.
 2. The intake starts when at least `SPIN_UP_MIN_SEC` = 3 s have passed since the shooter started AND the shooter is up to speed (or
    `SPIN_UP_MAX_SEC` = 5 s has passed, whichever is first). It then runs in at `Intake.INTAKE_RPM` (900) for `INTAKE_SEC` = 6 s.
 3. Both are switched off.
@@ -94,7 +94,7 @@ Simulation (stand-in follower and motors): intake ran 6.0 s, both switched off b
 Waits 10 s, shoots, then drives a short route. In order:
 
 1. START: wait `Trace4.DELAY_SEC` = 10 s, robot still.
-2. The shoot step, exactly as in Trace 3 Shoot (`ShootSequence`: shooter to 1050 RPM, intake 6 s once the shooter is up to speed and at least 3 s
+2. The shoot step, exactly as in Trace 3 Shoot (`ShootSequence`: shooter to 600 RPM, intake 6 s once the shooter is up to speed and at least 3 s
    have passed, both off).
 3. The route:
 
