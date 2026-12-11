@@ -28,10 +28,17 @@ public class Intake {
     /** Encoder ticks per OUTPUT revolution, if you measured them (Test Intake: X, turn the wheel one turn by hand). Wins over GEAR_RATIO. 0 = not given. */
     public static double TICKS_PER_REV = 0;
 
+    /**
+     * true = when GEAR_RATIO names the motor, give the hub's velocity controller gains worked out from that motor's spec (feedforward F = 32767 / top speed in
+     * ticks per second, P = 0.1 F, I = 0.1 P, D = 0) instead of the ones it derives from the Driver Hub motor type, which may describe a different motor
+     * and can leave the controller pushing at full power whatever the target. false = leave the hub's own gains. Read at INIT.
+     */
+    public static boolean SET_VELOCITY_PIDF = true;
+
     private final VelocityMotor motor;
 
     public Intake(HardwareMap hardwareMap) {
-        motor = new VelocityMotor(hardwareMap, MOTOR_NAME, REVERSED, GEAR_RATIO, TICKS_PER_REV, false);
+        motor = new VelocityMotor(hardwareMap, MOTOR_NAME, REVERSED, GEAR_RATIO, TICKS_PER_REV, false, SET_VELOCITY_PIDF);
     }
 
     /** Run inward at INTAKE_RPM. */
@@ -70,6 +77,11 @@ public class Intake {
     /** null if all is well, else what is wrong with the motor set-up (for the screen). */
     public String problem() {
         return motor.problem(INTAKE_RPM);
+    }
+
+    /** The hub's velocity PIDF gains now (F should be about 11.7 for a goBILDA motor) and whether the code set them, for the screen. */
+    public String describePidf() {
+        return motor.describePidf();
     }
 
     /** Where the ticks per revolution came from and its value, for the screen. */

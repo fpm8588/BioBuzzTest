@@ -36,6 +36,7 @@ public class TestIntake extends OpMode {
         String problem = intake.problem();
         if (problem != null) telemetry.addData("PROBLEM", problem);
         telemetry.addData("ticks/rev in use", intake.describe());
+        telemetry.addData("velocity PIDF", intake.describePidf());
         telemetry.addData("raw encoder ticks (X zeroes; turn the shaft 1 turn)", "%.0f", intake.ticks());
         telemetry.addData("target RPM", "%.0f", Intake.INTAKE_RPM);
         telemetry.addData("measured RPM", "%.0f", intake.getRpm());

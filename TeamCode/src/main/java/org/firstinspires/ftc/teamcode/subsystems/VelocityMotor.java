@@ -4,6 +4,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.configuration.typecontainers.MotorConfigurationType;
 
 /**
@@ -45,13 +46,16 @@ final class VelocityMotor {
     private boolean tripped;             // the cut-off has stopped the motor; cleared by stop()
     private String tripMessage;          // why, shown on the screen until the motor runs healthily again
     private final String label;
+    private final String pidfNote;       // what the constructor did to the hub's velocity PIDF
 
     /**
      * @param gearRatio           the Yellow Jacket's printed gear ratio (1, 3.7, 13.7 ...); 0 or less = not given
      * @param ticksPerRevOverride encoder ticks per OUTPUT revolution to use; 0 or less = not given
      * @param floatWhenStopped    true = the motor coasts when stopped (flywheels), false = it brakes
+     * @param setVelocityPidf     true = when the motor's spec is known (gearRatio), give the hub's velocity controller gains worked out from that spec
+     *                            instead of the ones it derived from the Driver Hub motor type (see the constructor)
      */
-    VelocityMotor(HardwareMap hardwareMap, String name, boolean reversed, double gearRatio, double ticksPerRevOverride, boolean floatWhenStopped) {
+    VelocityMotor(HardwareMap hardwareMap, String name, boolean reversed, double gearRatio, double ticksPerRevOverride, boolean floatWhenStopped, boolean setVelocityPidf) {
         motor = hardwareMap.get(DcMotorEx.class, name);
         label = name;
         motor.setDirection(reversed ? DcMotorSimple.Direction.REVERSE : DcMotorSimple.Direction.FORWARD);
@@ -82,6 +86,31 @@ final class VelocityMotor {
             maxTargetRpm = type == null ? 0 : type.getMaxRPM() * type.getAchieveableMaxRPMFraction();
             source = "Driver Hub motor type";
             setupError = null;
+        }
+
+        // The hub's own velocity controller holds the speed. Its gains (feedforward F above all) are worked out from the motor type chosen in the Driver
+        // Hub configuration; if that type's top speed is wrong, F is wrong and the controller can saturate at full power whatever the target is.
+        // With the real motor known, set the gains from its spec with the standard starting formula (F = 32767 / top speed in ticks per second,
+        // P = 0.1 F, I = 0.1 P, D = 0), the same as the "Motor PIDF Tuning Guide" the FTC community uses.
+        if (setVelocityPidf && spec != null) {
+            double maxTicksPerSec = spec.freeSpeedRpm * spec.ticksPerOutputRev / 60.0;
+            double f = 32767.0 / maxTicksPerSec;
+            double p = 0.1 * f;
+            double i = 0.1 * p;
+            motor.setVelocityPIDFCoefficients(p, i, 0, f);
+            pidfNote = String.format("set by the code from the spec: P %.2f I %.3f D 0 F %.2f (top speed %.0f ticks/s)", p, i, f, maxTicksPerSec);
+        } else {
+            pidfNote = "not changed by the code (the hub's own, from the Driver Hub motor type)";
+        }
+    }
+
+    /** The hub's velocity PIDF now, and whether the code set it, for the screen. F should be about 32767 / 2800 = 11.7 for a goBILDA motor. */
+    String describePidf() {
+        try {
+            PIDFCoefficients c = motor.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
+            return String.format("hub now P %.2f I %.3f D %.2f F %.2f; %s", c.p, c.i, c.d, c.f, pidfNote);
+        } catch (RuntimeException e) {
+            return "unreadable; " + pidfNote;
         }
     }
 
@@ -145,7 +174,11 @@ final class VelocityMotor {
             if (along < NO_SPEED_FRACTION * asked) {
                 if (lowSince < 0) lowSince = t;
                 if (t - lowSince >= NO_SPEED_PERSIST_SEC) {
-                    trip(String.format("%s: reads %.0f RPM, %.0f asked for, %.1f s after starting. Stopped. Most likely the ENCODER CABLE is not plugged into this motor's port (so the controller keeps pushing harder); otherwise the wheel is jammed or REVERSED is wrong.", label, along, asked, t - runningSince));
+                    if (along < 0) {
+                        trip(String.format("%s: the encoder counts the WRONG WAY (reads %.0f RPM, %.0f asked for, %.1f s after starting). Stopped. The motor's drive and its encoder disagree about direction (REVERSED flips both together, so it does not fix this): check the motor's power wires and the encoder wires.", label, along, asked, t - runningSince));
+                    } else {
+                        trip(String.format("%s: reads %.0f RPM, %.0f asked for, %.1f s after starting. Stopped. The speed is not being reached: the encoder cable may not be plugged into this motor's port, the wheel may be jammed, or the controller is not driving the motor (see the velocity PIDF line in Test Shoot).", label, along, asked, t - runningSince));
+                    }
                 }
             } else {
                 lowSince = -1;

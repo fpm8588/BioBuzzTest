@@ -32,7 +32,11 @@ The shooter: one flywheel motor held at 600 RPM. It runs on velocity (the motor 
 - `GEAR_RATIO` = 1 (the shooter is a 1:1) - the gear ratio printed on the goBILDA Yellow Jacket (1, 3.7, 5.2, 13.7, 19.2, 26.9, 50.9, 99.5 or 139). When set, the encoder counts per
   revolution and the top speed come from goBILDA's spec (`YellowJacket.java`) and the Driver Hub motor type is ignored. **Set this if the shooter runs at the wrong speed.**
 - `TICKS_PER_REV` = 0 - ticks per output revolution you measured (see below); wins over `GEAR_RATIO`. 0 = not given.
-- `REVERSED` = false. All three are read when the Shoot is created, i.e. at INIT.
+- `SET_VELOCITY_PIDF` = true - when `GEAR_RATIO` names the motor, the code gives the hub's velocity controller gains worked out from that motor's spec (F = 32767 / top
+  speed in ticks per second = 11.70 for a 1:1, P = 0.1 F, I = 0.1 P, D = 0: the standard starting values of the FTC community's "Motor PIDF Tuning Guide"). Without it the
+  hub uses gains it derived from the **Driver Hub motor type**; if that type's top speed is wrong, the feedforward F is wrong and the controller can sit at full power
+  whatever the target is. Test Shoot shows the "velocity PIDF" the hub has now. false = leave the hub's own gains.
+- `REVERSED` = false. All are read when the Shoot is created, i.e. at INIT.
 
 Order used for the ticks per revolution: `TICKS_PER_REV`, then `GEAR_RATIO`, then the motor type in the Driver Hub configuration. The shooter now has `GEAR_RATIO` = 1, so it no longer depends on the Hub's motor type; the intake still does until its ratio is set.
 

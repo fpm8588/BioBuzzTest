@@ -36,6 +36,7 @@ public class TestShoot extends OpMode {
         String problem = shoot.problem();
         if (problem != null) telemetry.addData("PROBLEM", problem);
         telemetry.addData("ticks/rev in use", shoot.describe());
+        telemetry.addData("velocity PIDF", shoot.describePidf());
         telemetry.addData("raw encoder ticks (X zeroes; turn the wheel 1 turn)", "%.0f", shoot.ticks());
         telemetry.addData("target RPM", "%.0f", Shoot.SHOOT_RPM);
         telemetry.addData("measured RPM", "%.0f", shoot.getRpm());
