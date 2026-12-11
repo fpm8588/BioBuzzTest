@@ -14,10 +14,10 @@ public class Shoot {
     public static final String MOTOR_NAME = "shoot";
 
     // --- Tunable constants (live-editable in Panels; the two REVERSED / TICKS ones are read when the Shoot is created) ---
-    public static double SHOOT_RPM = 1050;
+    public static double SHOOT_RPM = 50;
 
     /** The flywheel counts as up to speed when it is within this many RPM of SHOOT_RPM. */
-    public static double AT_SPEED_TOLERANCE_RPM = 100;
+    public static double AT_SPEED_TOLERANCE_RPM = 10;
 
     /** true if the wheel throws the wrong way: flip it here instead of swapping wires. */
     public static boolean REVERSED = false;
@@ -27,13 +27,13 @@ public class Shoot {
      * top speed are then taken from goBILDA's spec (YellowJacket.java), whatever motor type the Driver Hub configuration says. 0 = not given.
      * Needed if the shooter runs at the wrong speed: a configuration that names a different gearbox makes every RPM wrong.
      */
-    public static double GEAR_RATIO = 0;
+    public static double GEAR_RATIO = 1;
 
     /**
      * Encoder ticks per OUTPUT revolution, if you measured them (Test Shoot: X, turn the wheel exactly one turn by hand, read the raw ticks). Wins over
      * GEAR_RATIO. 0 = not given: then GEAR_RATIO, and failing that the motor type in the Driver Hub configuration, is used.
      */
-    public static double TICKS_PER_REV = 0;
+    public static double TICKS_PER_REV = 28;
 
     private final VelocityMotor motor;
     private double targetRpm;
