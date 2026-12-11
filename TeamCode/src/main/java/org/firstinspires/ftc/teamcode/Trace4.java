@@ -15,7 +15,7 @@ import java.util.List;
  *
  *   1. START: wait DELAY_SEC (10 s) with the robot still. (This is the first thing after START; LeaveAndPark.START_DELAY_SEC, which is 0, then
  *      applies on top of it, as for every auto.)
- *   2. The shoot step, the same as Trace 3 Shoot (ShootSequence): shooter to 1050 RPM, the intake for 6 s once the shooter is up to speed (and
+ *   2. The shoot step, the same as Trace 3 Shoot (ShootSequence): shooter to 600 RPM, the intake for 6 s once the shooter is up to speed (and
  *      at least 3 s have passed), then both off.
  *   3. The route, with the numbers from the export except the start y (see below):
  *        start   (59.5915, 136, -90)                                       the export had y = 132.6591

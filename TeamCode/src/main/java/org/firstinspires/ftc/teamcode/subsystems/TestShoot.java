@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
  *   a -> spin() to Shoot.SHOOT_RPM
  *   b or back -> stop()
  *   x -> zero the raw encoder count (for the ticks-per-revolution check below)
- * Shows the measured RPM, so you can check it reaches 1050 (change Shoot.SHOOT_RPM in Panels to test other speeds).
+ * Shows the measured RPM, so you can check it reaches 600 (change Shoot.SHOOT_RPM in Panels to test other speeds).
  *
  * CHECK THE TICKS PER REVOLUTION (do this once, with the motor stopped): the measured RPM is worked out with the same ticks-per-rev number as the
  * speed command, so it can read right while the wheel really spins wrong if that number is wrong. To check it: press X (zeroes the raw count), turn
