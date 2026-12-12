@@ -287,7 +287,6 @@ and on to the end of the leg, as AVOIDANDPARK does.
 
 - The text of rule R402 (sign size, height, placement) and whether signs face forward on real robots.
 - The Limelight web-interface wording, and the filter values (starting points only).
-- That `ColorResult.getTargetArea()` and `LLResult.getStaleness()` exist under those names in SDK 11.0 (same as the pollen code).
 - How the real distance error behaves across different teams' signs. The simulation uses a sign that is exactly the calibrated size.
 - The camera's horizontal field of view (54.5 degrees, from memory) used for "could the camera see this?", and the sign height.
 - How far the robot coasts and how quickly the brakes stop it. The simulation uses a 0.1 s brake time constant and a 0.45 s float one,

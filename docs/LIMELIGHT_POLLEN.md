@@ -130,6 +130,4 @@ ends against a wall. It needs everything Pollen Chase needs: finish Parts A to C
 
 - The Limelight web interface wording and the contour numbers above (third-party starting values).
 - The Limelight 3A vertical field of view (only used for the warning in step 17).
-- That `ColorResult.getTargetArea()` and `LLResult.getStaleness()` exist under those names in SDK 11.0. They come from
-  the Limelight docs and a BIOBUZZ vision repo. The Android Studio build will say at once if either is wrong.
 - Nothing here has been run on the robot.
