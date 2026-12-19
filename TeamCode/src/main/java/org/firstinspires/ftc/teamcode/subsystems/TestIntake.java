@@ -9,7 +9,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
  *   b -> intakeOut()
  *   back -> stop()
  *   x -> zero the raw encoder count (for the ticks-per-revolution check below)
- * Shows the measured RPM, so you can check it reaches 50 (change Intake.INTAKE_RPM in Panels to test other speeds).
+ * Shows the measured RPM, so you can check it reaches 75 (change Intake.INTAKE_RPM in Panels to test other speeds).
  *
  * CHECK THE TICKS PER REVOLUTION (once, with the motor stopped): press X, turn the intake roller/shaft by hand exactly ONE full turn, and read "raw
  * encoder ticks": that is the true ticks per revolution and must match "ticks/rev in use" (see Test Shoot). If not, set Intake.GEAR_RATIO or

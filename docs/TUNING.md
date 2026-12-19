@@ -41,7 +41,7 @@ Official guide for reference: https://pedropathing.com/docs/pathing/tuning
 
 **The TeleOp sticks.** `CompTeleOpControls` uses Pedro's own teleop mapping,
 `setTeleOpDrive(-left_stick_y, -left_stick_x, -right_stick_x, ...)` (a positive turn input turns the robot left, counter-clockwise), with the turn
-scaled by `TURN_SENSITIVITY` (0.8). For that to drive the way the sticks point on this robot, the four motor directions in `Constants.java` are the opposite of Pedro's defaults (see below).
+scaled by `TURN_SENSITIVITY` (0.6). For that to drive the way the sticks point on this robot, the four motor directions in `Constants.java` are the opposite of Pedro's defaults (see below).
 
 ## 1. Constants.java setup
 

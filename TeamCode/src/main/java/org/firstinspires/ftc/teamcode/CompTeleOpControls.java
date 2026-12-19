@@ -35,7 +35,7 @@ public class CompTeleOpControls {
     public static double driveStrafe(Gamepad driver, Gamepad operator) { return -deadzone(driver.left_stick_x); }
 
     /** How much of the stick the turn uses: 1.0 = full, lower = gentler (it is 0.8; it was 1.0). Slow mode still multiplies this by 0.4. */
-    public static double TURN_SENSITIVITY = 0.8;
+    public static double TURN_SENSITIVITY = 0.6;
     public static double driveTurn(Gamepad driver, Gamepad operator) { return -deadzone(driver.right_stick_x) * TURN_SENSITIVITY; }
 
     // ===== SLOW MODE =====
@@ -43,11 +43,11 @@ public class CompTeleOpControls {
     public static boolean slowMode(Gamepad driver, Gamepad operator) { return driver.left_bumper; }
 
     // ===== ACTIONS =====
-    // Shoot: hold the DRIVER's right trigger to spin the flywheel at 600 RPM, release to stop
+    // Shoot: hold the DRIVER's right trigger to spin the flywheel at 1560 RPM, release to stop
     public static boolean shoot(Gamepad driver, Gamepad operator) { return driver.right_trigger > 0.1; }
-    // Intake in (50 RPM): hold the DRIVER's left trigger
+    // Intake in (75 RPM): hold the DRIVER's left trigger
     public static boolean intakeIn(Gamepad driver, Gamepad operator) { return driver.left_trigger > 0.1; }
-    // Intake out / reject (50 RPM the other way): hold
+    // Intake out / reject (75 RPM the other way): hold
     public static boolean intakeOut(Gamepad driver, Gamepad operator) { return driver.dpad_left; }
 
     // ===== AUTOMATION TRIGGERS =====

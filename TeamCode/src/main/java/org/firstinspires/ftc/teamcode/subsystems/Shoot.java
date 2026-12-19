@@ -4,7 +4,7 @@ import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 /**
- * The shooter: one flywheel motor held at SHOOT_RPM (600), on velocity control (the motor controller holds the speed).
+ * The shooter: one flywheel motor held at SHOOT_RPM (1560), on velocity control (the motor controller holds the speed).
  * Works the same from any OpMode, autonomous or teleop: create it with the hardware map, call spin() / stop().
  */
 @Configurable
@@ -14,8 +14,8 @@ public class Shoot {
     public static final String MOTOR_NAME = "shoot";
 
     // --- Tunable constants (live-editable in Panels; the two REVERSED / TICKS ones are read when the Shoot is created) ---
-    /** Target speed, RPM. Starts slow on purpose: 600 is 10% of the 1:1 motor's 6000 RPM free speed. Raise it in steps once it behaves. */
-    public static double SHOOT_RPM = 600;
+    /** Target speed, RPM. 1560 is 26% of the 1:1 motor's 6000 RPM free speed. */
+    public static double SHOOT_RPM = 1560;
 
     /** The flywheel counts as up to speed when it is within this many RPM of SHOOT_RPM. */
     public static double AT_SPEED_TOLERANCE_RPM = 100;

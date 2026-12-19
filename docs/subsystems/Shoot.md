@@ -1,7 +1,7 @@
 # Shoot
 
-The shooter: one flywheel motor held at 600 RPM. It runs on velocity (the motor controller holds the speed), not on power, so it stays near
-600 as the battery drains and when a game piece loads it.
+The shooter: one flywheel motor held at 1560 RPM. It runs on velocity (the motor controller holds the speed), not on power, so it stays near
+1560 as the battery drains and when a game piece loads it.
 
 - **Package:** `org.firstinspires.ftc.teamcode.subsystems`
 - **Source:** `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystems/Shoot.java` (uses `VelocityMotor.java`, shared with the Intake)
@@ -27,7 +27,7 @@ The shooter: one flywheel motor held at 600 RPM. It runs on velocity (the motor 
 
 ## Tuning (Panels)
 
-- `SHOOT_RPM` = 600 (10% of the 1:1 motor's 6000 RPM free speed; starts slow on purpose, raise it in steps)
+- `SHOOT_RPM` = 1560 (26% of the 1:1 motor's 6000 RPM free speed)
 - `AT_SPEED_TOLERANCE_RPM` = 100
 - `GEAR_RATIO` = 1 (the shooter is a 1:1) - the gear ratio printed on the goBILDA Yellow Jacket (1, 3.7, 5.2, 13.7, 19.2, 26.9, 50.9, 99.5 or 139). When set, the encoder counts per
   revolution and the top speed come from goBILDA's spec (`YellowJacket.java`) and the Driver Hub motor type is ignored. **Set this if the shooter runs at the wrong speed.**
