@@ -8,10 +8,10 @@ shoot motors go on an Expansion Hub**. Names are case-sensitive and are the ones
 
 | Type | Port | Config name | Device | Direction set in code |
 | --- | --- | --- | --- | --- |
-| Motor | 0 | `lf` | Drive, front-left | FORWARD |
-| Motor | 1 | `lb` | Drive, back-left | FORWARD |
-| Motor | 2 | `rf` | Drive, front-right. **Forward dead wheel plugs into this port's encoder connector** | REVERSE |
-| Motor | 3 | `rb` | Drive, back-right. **Strafe dead wheel plugs into this port's encoder connector** | REVERSE |
+| Motor | 0 | `lf` | Drive, front-left | REVERSE |
+| Motor | 1 | `lb` | Drive, back-left | REVERSE |
+| Motor | 2 | `rf` | Drive, front-right. **Forward dead wheel plugs into this port's encoder connector** | FORWARD |
+| Motor | 3 | `rb` | Drive, back-right. **Strafe dead wheel plugs into this port's encoder connector** | FORWARD |
 | I2C bus 0 | built-in | `imu` | Control Hub IMU (heading for Pedro) | n/a |
 
 Nothing else needs to be configured for driving. Competition TeleOp **fails at INIT if `intake` and `shoot` (see **Intake and Shoot** below) are not in the active configuration**. The Limelight is only used by the vision OpModes (next section).
@@ -24,7 +24,7 @@ Nothing else needs to be configured for driving. Competition TeleOp **fails at I
 
 Full camera setup is in `LIMELIGHT_POLLEN.md`. The other OpModes do not need it.
 
-Directions are set in code (all four are the opposite of Pedro's defaults on this robot: `lf` and `lb` FORWARD, `rf` and `rb` REVERSE), so don't reverse anything in the config. Configure each drive motor as whichever
+Directions are set in code (Pedro's defaults: `lf` and `lb` REVERSE, `rf` and `rb` FORWARD), so don't reverse anything in the config. Configure each drive motor as whichever
 motor type you actually have.
 
 ## Step by step in the Driver Hub

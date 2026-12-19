@@ -44,13 +44,13 @@ public class Constants {
             .leftRearMotorName("lb")
             .rightFrontMotorName("rf")
             .rightRearMotorName("rb")
-            // All four are the OPPOSITE of Pedro's defaults (left REVERSE, right FORWARD): on this robot every movement the follower
-            // asked for came out as its inverse. The dead wheels are not affected: Pedro's Encoder multiplies each pod's reading
-            // by its motor's direction, which cancels the direction setting.
-            .leftFrontMotorDirection(DcMotorSimple.Direction.FORWARD)
-            .leftRearMotorDirection(DcMotorSimple.Direction.FORWARD)
-            .rightFrontMotorDirection(DcMotorSimple.Direction.REVERSE)
-            .rightRearMotorDirection(DcMotorSimple.Direction.REVERSE)
+            // Pedro's defaults (left REVERSE, right FORWARD). All four were the opposite until the team asked for each to be reversed.
+            // The dead wheels are not affected: Pedro's Encoder multiplies each pod's reading by its motor's direction, which cancels
+            // the direction setting.
+            .leftFrontMotorDirection(DcMotorSimple.Direction.REVERSE)
+            .leftRearMotorDirection(DcMotorSimple.Direction.REVERSE)
+            .rightFrontMotorDirection(DcMotorSimple.Direction.FORWARD)
+            .rightRearMotorDirection(DcMotorSimple.Direction.FORWARD)
             .xVelocity(62.8507)  // Forward Velocity tuner, average of 4 runs after the weight was added (62.8331, 62.8842, 63.0090, 62.6764)
             .yVelocity(53.5949); // Lateral Velocity tuner, average of 4 runs after the weight was added (53.8077, 53.5114, 53.6477, 53.4128)
 
