@@ -45,8 +45,8 @@ public class Constants {
             .rightFrontMotorName("rf")
             .rightRearMotorName("rb")
             // Pedro's defaults (left REVERSE, right FORWARD). All four were the opposite until the team asked for each to be reversed.
-            // The dead wheels are not affected: Pedro's Encoder multiplies each pod's reading by its motor's direction, which cancels
-            // the direction setting.
+            // On paper the dead wheels should not care (Pedro's Encoder multiplies each pod's reading by its motor's direction), but on this
+            // robot BOTH pods had to be reversed after this change (see the localizer below). After ANY change here, re-run the Localization Test.
             .leftFrontMotorDirection(DcMotorSimple.Direction.REVERSE)
             .leftRearMotorDirection(DcMotorSimple.Direction.REVERSE)
             .rightFrontMotorDirection(DcMotorSimple.Direction.FORWARD)
@@ -79,11 +79,12 @@ public class Constants {
             // Strafe: Lateral Tuner, average of 3 runs (0.0019752, 0.0019754, 0.0019753; the tuner showed them negative).
             .forwardTicksToInches(0.0019695)
             .strafeTicksToInches(0.0019753)
-            // Both pods are flipped from before. Localization Test (robot moved forward, then left): x went DOWN and y went DOWN, so both
-            // read backwards. Forward pod: REVERSE -> FORWARD. Strafe pod: FORWARD -> REVERSE. Re-check after any change to the pod wiring:
-            // push forward, x must rise; push left, y must rise.
-            .forwardEncoderDirection(Encoder.FORWARD)
-            .strafeEncoderDirection(Encoder.REVERSE);
+            // Both pods reversed AGAIN by the team when fixing the auto, after the four drive motor directions were reversed:
+            // forward pod FORWARD -> REVERSE, strafe pod REVERSE -> FORWARD. (History: before that they were flipped once already, because the
+            // Localization Test showed x and y going DOWN when the robot moved forward and left.) Re-check after any change to the pod wiring or
+            // the motor directions: push forward, x must rise; push left, y must rise.
+            .forwardEncoderDirection(Encoder.REVERSE)
+            .strafeEncoderDirection(Encoder.FORWARD);
 
     public static PathConstraints pathConstraints = new PathConstraints(
             0.97, 0.1, 0.1, 0.009, 50, 1.25, 10, 1); // 0.97 = parametric end constraint, lowered for predictive braking (keep >= 0.9)

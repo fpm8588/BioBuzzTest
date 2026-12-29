@@ -8,6 +8,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
+import org.firstinspires.ftc.teamcode.subsystems.Dropper;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Shoot;
 import org.firstinspires.ftc.teamcode.util.Drawing;
@@ -25,6 +26,8 @@ public class CompTeleOp extends OpMode {
 
     private Shoot shoot;
     private Intake intake;
+    private Dropper dropper;
+    private boolean dropperTogglePrev;
     private Follower follower;
     private boolean slowActive;
     private boolean intakeInPrev;
@@ -42,6 +45,7 @@ public class CompTeleOp extends OpMode {
         for (LynxModule hub : hubs) hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
         shoot = new Shoot(hardwareMap);
         intake = new Intake(hardwareMap);
+        dropper = new Dropper(hardwareMap); // does not move the servos
         follower = Constants.createFollower(hardwareMap);
         follower.update();
         stats = new Stats(telemetry);
@@ -55,6 +59,7 @@ public class CompTeleOp extends OpMode {
     public void start() {
         for (LynxModule hub : hubs) hub.clearBulkCache();
         follower.startTeleopDrive();
+        dropper.up(); // start UP, so the first right-bumper press drops it
         lastLoopSec = System.nanoTime() / 1e9;
     }
 
@@ -78,7 +83,7 @@ public class CompTeleOp extends OpMode {
         follower.update();
 
         // --- Actions ---
-        // Shoot: held at Shoot.SHOOT_RPM (1560) while the button is held
+        // Shoot: held at Shoot.SHOOT_RPM (1450) while the button is held
         if (CompTeleOpControls.shoot(driver, operator)) { shoot.spin(); } // Shoot: shoot
         else { shoot.stop(); }
         // Intake: held at Intake.INTAKE_RPM (75), in or out
@@ -88,6 +93,10 @@ public class CompTeleOp extends OpMode {
         else { intake.stop(); }
         if (intakeInNow && !intakeInPrev) { stats.recordIntakeCycle(); }
         intakeInPrev = intakeInNow;
+        // Dropper: each press of the right bumper toggles it (down, then up). Acts on the press only, so holding it does nothing more.
+        boolean dropperToggleNow = CompTeleOpControls.dropperToggle(driver, operator);
+        if (dropperToggleNow && !dropperTogglePrev) dropper.toggle();
+        dropperTogglePrev = dropperToggleNow;
         shoot.update();   // safety cut-off: stops a shooter that runs away or is not turning (see SHOOT PROBLEM)
         intake.update();
 
@@ -109,6 +118,7 @@ public class CompTeleOp extends OpMode {
         telemetry.addData("shoot / intake ticks per rev", "%s | %s", shoot.describe(), intake.describe());
         telemetry.addData("shoot RPM", "%.0f (target %.0f)%s", shoot.getRpm(), Shoot.SHOOT_RPM, shoot.isAtSpeed() ? "  READY" : "");
         telemetry.addData("intake RPM", "%.0f (target %.0f)", intake.getRpm(), Intake.INTAKE_RPM);
+        telemetry.addData("dropper", dropper.describe());
         telemetry.addData("drive mode", CompTeleOpControls.FIELD_CENTRIC ? "FIELD-centric" : "ROBOT-centric");
         telemetry.addData("loop", "%.0f ms (%.0f Hz)", loopMs, loopMs > 0 ? 1000.0 / loopMs : 0);
         telemetry.addData("driver sticks (lx ly rx)", "%.2f %.2f %.2f", driver.left_stick_x, driver.left_stick_y, driver.right_stick_x);

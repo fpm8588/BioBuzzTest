@@ -61,13 +61,13 @@ Drive the robot with the gamepad or push it by hand. Watch x, y and heading.
 
 | You do | Must happen | If not |
 | --- | --- | --- |
-| Move the robot forward | **x increases** | Flip the forward pod: `.forwardEncoderDirection(Encoder.REVERSE)` |
-| Move the robot left | **y increases** | Flip the strafe pod: `.strafeEncoderDirection(Encoder.REVERSE)` |
+| Move the robot forward | **x increases** | Flip the forward pod: swap `.forwardEncoderDirection` between `Encoder.FORWARD` and `Encoder.REVERSE` |
+| Move the robot left | **y increases** | Flip the strafe pod: swap `.strafeEncoderDirection` between `Encoder.FORWARD` and `Encoder.REVERSE` |
 | Turn the robot left (counter-clockwise from above) | **heading increases** | Wrong Control Hub orientation (below) |
 | Move forward only | y stays put | Pod names `rf`/`rb` swapped or wired to the wrong ports |
 
-- Pedro's default for the forward pod is REVERSE and for the strafe pod is FORWARD. This project sets both
-  FORWARD, so expect to flip at least one. That is normal.
+- This project now sets the forward pod REVERSE and the strafe pod FORWARD (Pedro's defaults). Both were reversed by the team when
+  fixing the auto after the drive motor directions were reversed. Flipping a pod after a wiring change is normal.
 - **Heading wrong or drifting:** `IMU_Orientation` in `Constants.java` must match how the Control Hub is mounted.
   `LogoFacingDirection` is the direction the REV logo on the hub faces on the robot. `UsbFacingDirection` is the
   direction the hub's USB port faces. Allowed values: UP, DOWN, FORWARD, BACKWARD, LEFT, RIGHT.

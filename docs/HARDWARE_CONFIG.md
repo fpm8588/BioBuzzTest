@@ -14,7 +14,7 @@ shoot motors go on an Expansion Hub**. Names are case-sensitive and are the ones
 | Motor | 3 | `rb` | Drive, back-right. **Strafe dead wheel plugs into this port's encoder connector** | FORWARD |
 | I2C bus 0 | built-in | `imu` | Control Hub IMU (heading for Pedro) | n/a |
 
-Nothing else needs to be configured for driving. Competition TeleOp **fails at INIT if `intake` and `shoot` (see **Intake and Shoot** below) are not in the active configuration**. The Limelight is only used by the vision OpModes (next section).
+Nothing else needs to be configured for driving. Competition TeleOp **fails at INIT if `intake` and `shoot` (see **Intake and Shoot** below) or `servo1` and `servo2` (see **Dropper** below) are not in the active configuration**. The Limelight is only used by the vision OpModes (next section).
 
 ## Limelight 3A (only for Pollen Vision Test and Pollen Chase)
 
@@ -33,6 +33,7 @@ motor type you actually have.
 2. Select the **Control Hub** (not the Expansion Hub).
 3. **Motors** tab: set port 0 to `lf`, port 1 to `lb`, port 2 to `rf`, port 3 to `rb`, each with your motor type.
 4. **I2C Bus 0**: make sure the built-in IMU is listed and named exactly `imu`. It is normally added for you.
+   **Servos**: set port 0 to `servo1` and port 1 to `servo2`, both as a standard Servo (see **Dropper** below).
 5. For the mechanisms add the **Expansion Hub** and the two motors from the **Intake and Shoot** table below (`intake`, `shoot`). Don't add anything else, unless you are running the vision OpModes.
 6. **Save** with a name (for example `DriveOnly`), then **Activate** it.
 
@@ -48,7 +49,8 @@ motor type you actually have.
 2. Plug each pod's cable into the encoder connector of its port. The motor power wires stay on the same port.
 3. Why a drive-motor port: the pods have no motor of their own, so each shares a drive motor's encoder connector.
    Pedro's encoder wrapper accounts for the motor's configured direction itself, so which motor you share with
-   does not change the pod's direction logic. Flip a pod with `Encoder.REVERSE` if the Localization Test says so.
+   does not change the pod's direction logic on paper. On this robot, though, both pods had to be reversed after the drive motor directions
+   were reversed, so re-run the Localization Test after any motor direction change and flip a pod's `Encoder` direction if it says so.
    Pedro's two-wheel docs say REV encoder ports **0 and 3** are the fastest and recommend them for both pods.
    Optional: move the forward pod to port 0 (`lf`) and set `forwardEncoder_HardwareMapName("lf")`.
 4. Not checked from here: the pod cable's pinout and supply voltage against a REV encoder port. Confirm in the
@@ -61,7 +63,7 @@ motor type you actually have.
 | Config name | Type | Subsystem | Notes |
 | --- | --- | --- | --- |
 | `intake` | motor, **encoder plugged in** | `Intake` | Held at 75 RPM (velocity control). `Intake.REVERSED` flips it if "in" spins the wrong way. |
-| `shoot` | motor, **encoder plugged in** | `Shoot` | Held at 1560 RPM (velocity control). `Shoot.REVERSED` flips it if it throws the wrong way. |
+| `shoot` | motor, **encoder plugged in** | `Shoot` | Held at 1450 RPM (velocity control). `Shoot.REVERSED` flips it if it throws the wrong way. |
 
 Both are on an Expansion Hub motor port (suggested: `intake` port 0, `shoot` port 1). Directions are set in code: don't reverse anything in the config.
 
@@ -74,6 +76,16 @@ see `docs/subsystems/Shoot.md`). To avoid depending on it, set `Shoot.GEAR_RATIO
 26.9, 50.9, 99.5 or 139): the code then uses goBILDA's spec (`YellowJacket.java`). Or measure the ticks per revolution with the hand-turn check in Test Shoot /
 Test Intake and put it in `Shoot.TICKS_PER_REV` / `Intake.TICKS_PER_REV`. The screen also warns if the speed is
 more than the motor can reach (about 85 % of the rated free speed when the Hub's motor type is used, 90 % of goBILDA's spec free speed when `GEAR_RATIO` is set).
+
+## Dropper (two servos)
+
+| Type | Port (suggested) | Config name | Notes |
+| --- | --- | --- | --- |
+| Servo | Control Hub servo port 0 | `servo1` | Standard servo (not continuous rotation). |
+| Servo | Control Hub servo port 1 | `servo2` | Standard servo (not continuous rotation). |
+
+Competition TeleOp **fails at INIT if `servo1` and `servo2` are not in the active configuration**. Any servo port works, the code finds them
+by name. Set points are tuned in Test Dropper (`docs/subsystems/Dropper.md`).
 
 The **Limelight** (`limelight`, Ethernet device) is only used by the vision OpModes; add it to the config only if you run those.
 
