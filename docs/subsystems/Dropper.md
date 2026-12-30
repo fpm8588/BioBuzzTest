@@ -1,7 +1,7 @@
 # Dropper
 
-Two servos, `servo1` and `servo2`, that move together between two set points: UP and DOWN. The set points are placeholders (UP 0, DOWN 1)
-until they are tuned with Test Dropper.
+Two servos, `servo1` and `servo2`, that move together between two set points: UP and DOWN. The set points were tuned with Test Dropper.
+servo2 is a mirror image of servo1, so it turns the other way.
 
 - **Package:** `org.firstinspires.ftc.teamcode.subsystems`
 - **Source:** `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystems/Dropper.java`
@@ -31,8 +31,8 @@ Creating a `Dropper` does not move anything: the servos are not driven until the
 
 ## Tuning (Panels, class Dropper)
 
-- `SERVO1_UP` = 0.0, `SERVO1_DOWN` = 1.0, `SERVO2_UP` = 0.0, `SERVO2_DOWN` = 1.0 - placeholders. Each servo has its own pair, so two mirrored servos
-  (one turns the other way) just get different numbers.
+- `SERVO1_UP` = 0.4, `SERVO1_DOWN` = 0.9, `SERVO2_UP` = 0.6, `SERVO2_DOWN` = 0.1. Each servo has its own pair, so the mirrored servo2 just gets
+  different numbers.
 - `MOVE_SEC` = 0.5 - how long a move takes; only used by `isMoving()`.
 
 ### Finding the set points with Test Dropper (gamepad1)

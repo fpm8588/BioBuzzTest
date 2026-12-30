@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 /**
  * The dropper: two servos, "servo1" and "servo2", that move together between two set points, UP and DOWN.
  * Each servo has its own UP and DOWN position, so two servos mounted as mirror images (one has to turn the other way) are handled by giving
- * them different numbers. Find the real numbers with the "Test Dropper" OpMode; 0 and 1 are placeholders.
+ * them different numbers. The set points were found with the "Test Dropper" OpMode.
  *
  * Works the same from any OpMode, autonomous or teleop: create it with the hardware map (a missing servo then fails right there, at INIT),
  * then call up() / down() / toggle(). Creating it does NOT move the servos; nothing moves until one of those is called.
@@ -21,11 +21,12 @@ public class Dropper {
     public static final String SERVO1_NAME = "servo1";
     public static final String SERVO2_NAME = "servo2";
 
-    // --- Set points, 0.0 to 1.0 (PLACEHOLDERS: find the real ones with Test Dropper). Live-editable in Panels; used at the next up()/down(). ---
-    public static double SERVO1_UP = 0.0;
-    public static double SERVO1_DOWN = 1.0;
-    public static double SERVO2_UP = 0.0;
-    public static double SERVO2_DOWN = 1.0;
+    // --- Set points, 0.0 to 1.0 (found by the team with Test Dropper). Live-editable in Panels; used at the next up()/down(). ---
+    // servo2 is mounted as a mirror image of servo1, so it moves the other way (its DOWN is below its UP).
+    public static double SERVO1_UP = 0.4;
+    public static double SERVO1_DOWN = 0.9;
+    public static double SERVO2_UP = 0.6;
+    public static double SERVO2_DOWN = 0.1;
 
     /** Roughly how long the servos take to get from one set point to the other, seconds. Only used by isMoving(). Measure it and set it. */
     public static double MOVE_SEC = 0.5;
