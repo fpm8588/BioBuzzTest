@@ -16,7 +16,7 @@ import org.firstinspires.ftc.teamcode.util.LeaveParkPlan;
 import org.firstinspires.ftc.teamcode.util.RoutePolyline;
 
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 /*
@@ -32,9 +32,15 @@ import java.util.List;
  *     HIVE and flower keep-outs when those are switched on, and how far the robot is from the line or curve it is following;
  *   - one extra warning on the INIT screen when the route comes within 3 in of the estimated position of a flower tower.
  *
- * Export -> Pedro 2.1.2: the exports use PoseFactory / Paths.line(a, b).linear(a, b) / .constant(pose) / Paths.curve(...), which do not exist in
- * Pedro 2.1.2. Here a leg is a BezierLine or BezierCurve with setLinearHeadingInterpolation (heading turns from the start pose's to the end
- * pose's) or setConstantHeadingInterpolation (.constant(pose) = hold that pose's heading). The numbers are the export's.
+ * Export -> Pedro 2.1.2: the exports use PoseFactory / Paths.line(a, b).linear(a, b) / .constant(pose) / .tangent() / Paths.curve(...), which do not
+ * exist in Pedro 2.1.2. Here a leg is a BezierLine or BezierCurve (one or more control points) with setLinearHeadingInterpolation (heading turns
+ * from the start pose's to the end pose's), setConstantHeadingInterpolation (.constant(pose) = hold that pose's heading) or
+ * setTangentHeadingInterpolation (.tangent() = the robot faces the way it is driving). The numbers are the export's.
+ *
+ * Steps between legs (optional, ROUTEARTIST uses them): a subclass can return a list of Steps for after any leg (actionsAfterLeg). Each leg that has
+ * steps after it then ends with the robot holding its end pose, the steps run one after the other (a wait, a servo, the intake, ...) while the
+ * follower keeps holding and the live safety checks keep running, and then the next leg starts. The route timeout counts driving time only.
+ * A route with no steps (the plain Traces) drives exactly as before.
  */
 abstract class RouteAutoBase extends LinearOpMode {
 
@@ -48,34 +54,88 @@ abstract class RouteAutoBase extends LinearOpMode {
         public static double MAX_OFF_CURVE_IN = 8.0;
     }
 
-    /** One leg of the route: a straight line, or a curve with one control point. */
+    /** How a leg's heading changes along it (the export's .linear(a, b), .constant(pose) and .tangent()). */
+    protected enum Heading {
+        /** Turn from the start pose's heading to the end pose's, the short way round. */
+        LINEAR,
+        /** Hold the END pose's heading all the way. */
+        CONSTANT,
+        /** Face the way the robot is driving (along the line or curve); the poses' headings are not used. */
+        TANGENT
+    }
+
+    /** One leg of the route: a straight line, or a curve with one or more control points. */
     protected static final class Leg {
         final Pose from, to;
-        final Pose control;               // null for a line
-        final boolean constantHeading;    // true: hold the END pose's heading all the way; false: turn linearly from the start's heading to the end's
+        final Pose[] controls;            // empty for a line
+        final Heading heading;
         final RoutePolyline path;
 
-        Leg(Pose from, Pose control, Pose to, boolean constantHeading) {
+        Leg(Pose from, Pose[] controls, Pose to, Heading heading) {
             this.from = from;
-            this.control = control;
+            this.controls = controls;
             this.to = to;
-            this.constantHeading = constantHeading;
-            this.path = control == null
-                    ? RoutePolyline.line(from.getX(), from.getY(), to.getX(), to.getY())
-                    : RoutePolyline.bezier(new double[][]{{from.getX(), from.getY()}, {control.getX(), control.getY()}, {to.getX(), to.getY()}}, 150);
+            this.heading = heading;
+            if (controls.length == 0) {
+                this.path = RoutePolyline.line(from.getX(), from.getY(), to.getX(), to.getY());
+            } else {
+                double[][] pts = new double[controls.length + 2][];
+                pts[0] = new double[]{from.getX(), from.getY()};
+                for (int i = 0; i < controls.length; i++) pts[i + 1] = new double[]{controls[i].getX(), controls[i].getY()};
+                pts[pts.length - 1] = new double[]{to.getX(), to.getY()};
+                this.path = RoutePolyline.bezier(pts, 150);
+            }
         }
 
-        double heading0() {
-            return constantHeading ? to.getHeading() : from.getHeading();
+        boolean isLine() {
+            return controls.length == 0;
         }
 
-        double headingTurn() {
-            return constantHeading ? 0 : shortestTurn(from.getHeading(), to.getHeading());
+        /** The heading the robot has a distance d along the leg (what Pedro's interpolation gives; LINEAR is spread by distance here). */
+        double headingAt(double d) {
+            double len = path.length();
+            switch (heading) {
+                case CONSTANT:
+                    return to.getHeading();
+                case TANGENT: {
+                    double a = Math.max(0, Math.min(len, d - 0.25)), b = Math.max(0, Math.min(len, d + 0.25));
+                    if (b - a < 1e-6) { a = Math.max(0, len - 0.5); b = len; }
+                    double[] p = path.pointAt(a), q = path.pointAt(b);
+                    return Math.atan2(q[1] - p[1], q[0] - p[0]);
+                }
+                default:
+                    return from.getHeading() + shortestTurn(from.getHeading(), to.getHeading()) * (len > 0 ? d / len : 1);
+            }
         }
 
         double maxOffIn() {
-            return control == null ? LeaveAndPark.MAX_OFF_LINE_IN : Math.max(LeaveAndPark.MAX_OFF_LINE_IN, Settings.MAX_OFF_CURVE_IN);
+            return isLine() ? LeaveAndPark.MAX_OFF_LINE_IN : Math.max(LeaveAndPark.MAX_OFF_LINE_IN, Settings.MAX_OFF_CURVE_IN);
         }
+    }
+
+    /**
+     * One step done between two legs while the robot holds still (see actionsAfterLeg). start() is called once, then update() every loop
+     * until it returns true. cancel() is called instead if the OpMode stops or the route is aborted while the step is running.
+     */
+    protected interface Step {
+        /** What it is doing, for the screen. */
+        String label();
+        void start();
+        /** Called every loop after start(); return true when finished. */
+        boolean update();
+        default void cancel() {
+        }
+    }
+
+    /** A step that does nothing for a number of seconds (the number is read when the step starts, so a Panels change applies). */
+    protected static Step waitStep(final String label, final java.util.function.DoubleSupplier seconds) {
+        return new Step() {
+            final ElapsedTime t = new ElapsedTime();
+            double sec;
+            public String label() { return String.format("%s (%.1f s left)", label, Math.max(0, sec - t.seconds())); }
+            public void start() { sec = seconds.getAsDouble(); t.reset(); }
+            public boolean update() { return t.seconds() >= sec; }
+        };
     }
 
     /** The turn from heading a to heading b the way Pedro's linear heading interpolation takes it: the short way round. */
@@ -97,6 +157,14 @@ abstract class RouteAutoBase extends LinearOpMode {
     /** true if the route is meant to end in the loading zone: only then the LEAVE / PARK lines and warnings are shown. */
     protected boolean endsInZone() {
         return true;
+    }
+
+    /**
+     * Steps to do after leg i (0 = the first leg) and before the next one, robot holding still. Empty (the default) = go straight on into the
+     * next leg, as the plain Traces do. Called once per leg, when that leg finishes.
+     */
+    protected List<Step> actionsAfterLeg(int leg) {
+        return Collections.emptyList();
     }
 
     // ---- optional hooks (all do nothing here, so the plain Trace routes are unchanged) ----
@@ -132,12 +200,22 @@ abstract class RouteAutoBase extends LinearOpMode {
 
     /** A straight line. constantHeading = the export's .constant(endPose); false = its .linear(startPose, endPose). */
     protected final Leg line(Pose from, Pose to, boolean constantHeading) {
-        return new Leg(from, null, to, constantHeading);
+        return new Leg(from, new Pose[0], to, constantHeading ? Heading.CONSTANT : Heading.LINEAR);
+    }
+
+    /** A straight line with any heading mode (Heading.TANGENT = the export's .tangent()). */
+    protected final Leg line(Pose from, Pose to, Heading heading) {
+        return new Leg(from, new Pose[0], to, heading);
     }
 
     /** A curve with one control point (a quadratic Bezier, the export's Paths.curve(start, control, end)). */
     protected final Leg curve(Pose from, Pose control, Pose to, boolean constantHeading) {
-        return new Leg(from, control, to, constantHeading);
+        return new Leg(from, new Pose[]{control}, to, constantHeading ? Heading.CONSTANT : Heading.LINEAR);
+    }
+
+    /** A curve with two control points (a cubic Bezier, the export's Paths.curve(start, control1, control2, end)). */
+    protected final Leg curve(Pose from, Pose control1, Pose control2, Pose to, Heading heading) {
+        return new Leg(from, new Pose[]{control1, control2}, to, heading);
     }
 
     // ---- building the plan and its checks ----
@@ -160,14 +238,13 @@ abstract class RouteAutoBase extends LinearOpMode {
         List<Integer> legOf = new ArrayList<>();
         for (int i = 0; i < s.legs.size(); i++) {
             Leg l = s.legs.get(i);
-            double len = l.path.length(), h0 = l.heading0(), turn = l.headingTurn();
+            double len = l.path.length();
             int n = Math.max(1, (int) Math.ceil(len));
-            Pose prev = l.from;
-            prev = new Pose(prev.getX(), prev.getY(), h0);
+            Pose prev = new Pose(l.from.getX(), l.from.getY(), l.headingAt(0));
             for (int k = 1; k <= n; k++) {
                 double d = len * k / n;
                 double[] pt = l.path.pointAt(d);
-                Pose next = new Pose(pt[0], pt[1], h0 + turn * (d / len));
+                Pose next = new Pose(pt[0], pt[1], l.headingAt(d));
                 pieces.add(new Pose[]{prev, next});
                 legOf.add(i);
                 prev = next;
@@ -193,17 +270,32 @@ abstract class RouteAutoBase extends LinearOpMode {
 
     private PathChain chainFor(Follower follower, Leg l) {
         PathBuilder b = follower.pathBuilder();
-        if (l.control == null) {
+        if (l.isLine()) {
             b.addPath(new BezierLine(l.from, l.to));
         } else {
-            b.addPath(new BezierCurve(Arrays.asList(l.from, l.control, l.to)));
+            List<Pose> pts = new ArrayList<>();
+            pts.add(l.from);
+            Collections.addAll(pts, l.controls);
+            pts.add(l.to);
+            b.addPath(new BezierCurve(pts));
         }
-        if (l.constantHeading) {
-            b.setConstantHeadingInterpolation(l.to.getHeading());
-        } else {
-            b.setLinearHeadingInterpolation(l.from.getHeading(), l.to.getHeading());
+        switch (l.heading) {
+            case CONSTANT:
+                b.setConstantHeadingInterpolation(l.to.getHeading());
+                break;
+            case TANGENT:
+                b.setTangentHeadingInterpolation();
+                break;
+            default:
+                b.setLinearHeadingInterpolation(l.from.getHeading(), l.to.getHeading());
         }
         return b.build();
+    }
+
+    /** Whether leg i holds its end pose: the last leg if HOLD_END is set, and any leg that has steps after it (so the robot waits there). */
+    private boolean holdsEnd(int i, int count) {
+        boolean stepsAfter = !actionsAfterLeg(i).isEmpty();
+        return stepsAfter || (i == count - 1 && LeaveAndPark.HOLD_END);
     }
 
     // ---- running it ----
@@ -249,6 +341,13 @@ abstract class RouteAutoBase extends LinearOpMode {
         boolean released = false;
         String aborted = null;
         ElapsedTime clock = new ElapsedTime();
+        // Steps between legs: the list for the leg that just finished (null while driving), which one is running, and whether it has started.
+        List<Step> gap = null;
+        int stepIndex = 0;
+        boolean stepStarted = false;
+        Step running = null;
+        double driveSec = 0;           // time spent driving (not in the steps between legs): what the route timeout counts
+        double lastLoopSec = 0;
 
         try {
             beforeRoute();
@@ -257,17 +356,43 @@ abstract class RouteAutoBase extends LinearOpMode {
                 follower.update();
                 Pose pose = follower.getPose();
 
+                double nowSec = clock.seconds();
+                if (started && !finished && gap == null) driveSec += nowSec - lastLoopSec;
+                lastLoopSec = nowSec;
+
                 if (!started && clock.seconds() >= LeaveAndPark.START_DELAY_SEC) {
-                    // Only the last leg holds its end pose; the others just run on into the next.
-                    follower.followPath(chains[0], power, chains.length == 1 && LeaveAndPark.HOLD_END);
+                    // The last leg holds its end pose (HOLD_END), and so does every leg that has steps after it; the others run on into the next.
+                    follower.followPath(chains[0], power, holdsEnd(0, chains.length));
                     started = true;
                     clock.reset();
+                    lastLoopSec = 0;
                 } else if (started && !finished && aborted == null && !follower.isBusy()) {
-                    leg++;
-                    if (leg >= chains.length) {
-                        finished = true;
-                    } else {
-                        follower.followPath(chains[leg], power, leg == chains.length - 1 && LeaveAndPark.HOLD_END);
+                    if (gap == null) {
+                        gap = actionsAfterLeg(leg);
+                        stepIndex = 0;
+                        stepStarted = false;
+                    }
+                    if (stepIndex < gap.size()) {
+                        // A step between legs: the follower keeps holding the end of the leg (follower.update() above).
+                        running = gap.get(stepIndex);
+                        if (!stepStarted) {
+                            running.start();
+                            stepStarted = true;
+                        }
+                        if (running.update()) {
+                            running = null;
+                            stepIndex++;
+                            stepStarted = false;
+                        }
+                    }
+                    if (stepIndex >= gap.size()) {
+                        gap = null;
+                        leg++;
+                        if (leg >= chains.length) {
+                            finished = true;
+                        } else {
+                            follower.followPath(chains[leg], power, holdsEnd(leg, chains.length));
+                        }
                     }
                 }
 
@@ -281,14 +406,18 @@ abstract class RouteAutoBase extends LinearOpMode {
                     if (reason == null && keep != null && report.enforceKeepOuts) reason = keep;
                     if (reason == null && offPath > s.legs.get(leg).maxOffIn()) {
                         reason = String.format("robot is more than %.0f in off the %s it is following (leg %d)", s.legs.get(leg).maxOffIn(),
-                                s.legs.get(leg).control == null ? "line" : "curve", leg + 1);
+                                s.legs.get(leg).isLine() ? "line" : "curve", leg + 1);
                     }
-                    if (reason == null && clock.seconds() > LeaveAndPark.TIMEOUT_SEC) {
-                        reason = "route took longer than " + LeaveAndPark.TIMEOUT_SEC + " s";
+                    if (reason == null && driveSec > LeaveAndPark.TIMEOUT_SEC) {
+                        reason = "route took longer than " + LeaveAndPark.TIMEOUT_SEC + " s of driving";
                     }
                     if (reason != null) {
                         aborted = reason;
                         follower.breakFollowing(); // motors off
+                        if (running != null) {
+                            running.cancel();
+                            running = null;
+                        }
                     }
                 }
 
@@ -299,7 +428,9 @@ abstract class RouteAutoBase extends LinearOpMode {
 
                 telemetry.addData("state", aborted != null ? "ABORTED: " + aborted
                         : !started ? "waiting for start delay"
-                        : finished ? "done" : "driving leg " + (leg + 1) + " of " + chains.length);
+                        : finished ? "done"
+                        : gap != null ? "after leg " + (leg + 1) + (running != null ? ": " + running.label() : "")
+                        : "driving leg " + (leg + 1) + " of " + chains.length);
                 telemetry.addData("x", "%.1f", pose.getX());
                 telemetry.addData("y", "%.1f", pose.getY());
                 telemetry.addData("heading (deg)", "%.1f", Math.toDegrees(pose.getHeading()));
@@ -313,6 +444,7 @@ abstract class RouteAutoBase extends LinearOpMode {
                 Drawing.drawDebug(follower);
             }
         } finally {
+            if (running != null) running.cancel(); // STOP pressed (or an error) while a step was running
             try {
                 onFinish();
             } finally {

@@ -1,4 +1,4 @@
-# TRACE 1, 2, 3: plain drive routes
+# TRACE routes and ROUTEARTIST
 
 Each Trace is one Driver Hub autonomous (group "Competition", names "Trace 1", "Trace 2", "Trace 3"). It drives the route from its Pedro
 Pathing export, like Leave and Park: **no Limelight, no avoidance, no intake or shoot** (they never touch those subsystems).
@@ -121,3 +121,40 @@ Simulation (stand-in follower and motors): shooter started 10.0 s after START, i
 Copy `Trace1.java` (or `Trace2.java` for straight lines only), rename the class and `@Autonomous(name = ...)`, change `title()` and the poses, and list the legs with
 `line(from, to, constantHeading)` and `curve(from, control, to, constantHeading)`. Override `endsInZone()` to return `false` if the route is not
 meant to finish in the loading zone (then no LEAVE / PARK lines are shown).
+
+## ROUTEARTIST
+
+Driver Hub autonomous "ROUTEARTIST" (group "Competition"), class `RouteArtist`. Six paths from its Pedro Pathing export, with the dropper and
+the intake used between paths. Same INIT checks, live safety stops and red / blue switch as the Traces. Settings in Panels under `RouteArtist`:
+`SECTION_WAIT_SEC` (1 s), `INTAKE_SEC` (4 s), `PATH3_ROBOT_LENGTH_IN` (23 in).
+
+| Step | What | Heading |
+|---|---|---|
+| START | dropper UP (it is not moved at INIT) | |
+| path 1 | line (57.9034, 6.3614) -> (57.78, 11.059) | held at 90 |
+| | wait 1 s | |
+| path 2 | line (57.78, 11.059) -> (22.5579, 46.4895) | 90 to 180 |
+| | wait 1 s, **dropper DOWN**, wait 1 s | |
+| path 3 | line (22.5579, 46.4895) -> (11.3938, 46.4609), **shortened** (export: (7.8938, 46.4519)) | tangent (faces the way it drives, about 180) |
+| | wait 1 s, **intake in 4 s**, intake off, wait 1 s | |
+| path 4 | line (11.3938, 46.4609) -> (28.7986, 46.6296) | held at 180 |
+| | wait 1 s, **dropper UP**, wait 1 s | |
+| path 5 | curve, controls (0, 134.1198) and (65.6263, 86.3767): (28.7986, 46.6296) -> (58.4805, 129.1579) | 180 to -90 (a 90 degree turn) |
+| | wait 1 s | |
+| path 6 | line (58.4805, 129.1579) -> (11.7638, 121.5956) | -90 to 0 |
+
+* **Path 3 shortened** as if the robot were 23 in long front to back instead of 16 in (only that path): it stops (23 - 16) / 2 = 3.5 in sooner along
+  the same line, so a 23 in robot's front would stop where the 16 in robot's front stopped. Path 4 starts from the shortened end.
+* **Start kept as exported.** y = 6.3614 puts a 16 in robot's back edge 1.64 in past the wall line. That is inside the 2 in wall margin
+  (`LeaveAndPark.WALL_TOLERANCE_IN`), so INIT accepts it, but only about 0.4 in (or a few degrees of heading) of odometry noise at the start is left
+  before the live wall check stops the robot. If it stops at the start with "outside the field walls", raise `WALL_TOLERANCE_IN` a little in Panels.
+* Every path with steps after it ends with the robot **holding** its end pose while the steps run, and the live checks keep running. The route
+  timeout (`LeaveAndPark.TIMEOUT_SEC`, 25 s) counts driving time only. Waits and intake add 12 s, so the driving must take under about 18 s.
+* The INIT check passes on red and blue. Flower towers 1 and 2 (estimated positions) are close to the route: warnings only, check on the real field.
+* **Adding the shooter later:** put `shootStep()` into the list in `RouteArtist.actionsAfterLeg` after the path you want (an example line is there).
+  It creates the `ShootSequence` at INIT (the `shoot` motor must then be in the configuration), runs it with the robot holding still (shooter up to
+  speed, intake feeds it, both off; settings in Panels under ShootSequence), and switches it off if the OpMode ends.
+* Simulation (stand-in follower, servos and intake): every step in the order above, the intake off at STOP mid-step, blue mirrored, a shoot step
+  added after path 6 runs and finishes with both motors off. Not yet run on the robot.
+
+Steps between paths are a `RouteAutoBase` feature (`actionsAfterLeg`, `Step`, `waitStep`); the plain Traces have none and drive exactly as before.

@@ -53,43 +53,92 @@ public class ShootSequence {
         if (intake.problem() != null) opMode.telemetry.addData("INTAKE PROBLEM", intake.problem());
     }
 
-    /** Do the whole step. Returns when it is done, or at once if STOP is pressed (call stop() afterwards in any case). */
-    public void run() {
-        ElapsedTime timer = new ElapsedTime();
+    private enum Phase { IDLE, SPIN_UP, FEED, DONE }
 
-        // 1. Shooter on. Wait at least SPIN_UP_MIN_SEC, and then until it is up to speed (but no longer than SPIN_UP_MAX_SEC).
-        shoot.spin();
-        while (opMode.opModeIsActive() && !shoot.isTripped() && (timer.seconds() < SPIN_UP_MIN_SEC || (timer.seconds() < SPIN_UP_MAX_SEC && !shoot.isAtSpeed()))) {
-            shoot.update();
-            opMode.telemetry.addData("state", "spinning up the shooter: %.1f s", timer.seconds());
+    private Phase phase = Phase.IDLE;
+    private final ElapsedTime timer = new ElapsedTime();
+
+    /**
+     * Do the whole step, blocking (the robot must be standing still with nothing else to update, as at the start of Trace3Shoot and Trace4).
+     * Returns when it is done, or at once if STOP is pressed (call stop() afterwards in any case).
+     */
+    public void run() {
+        start();
+        while (opMode.opModeIsActive() && !update()) {
+            opMode.telemetry.addData("state", status());
             opMode.telemetry.addData("shoot RPM", "%.0f (target %.0f)", shoot.getRpm(), Shoot.SHOOT_RPM);
+            if (phase == Phase.FEED) opMode.telemetry.addData("intake RPM", "%.0f (target %.0f)", intake.getRpm(), Intake.INTAKE_RPM);
             opMode.telemetry.update();
             opMode.sleep(20);
         }
-        if (!opMode.opModeIsActive()) return; // STOP was pressed: stop() switches the shooter off
         if (shoot.isTripped()) {
-            // The safety cut-off stopped the shooter (see SHOOT PROBLEM): feeding the intake would be pointless, so skip the step and go on.
+            // The safety cut-off stopped the shooter (see SHOOT PROBLEM): the intake was not fed (or was stopped), go on.
             opMode.telemetry.addData("SHOOT PROBLEM", shoot.problem());
             opMode.telemetry.update();
-            stop();
-            return;
         }
+    }
 
-        // 2. Intake on for INTAKE_SEC, shooter still spinning.
+    /**
+     * The same step without blocking, for an OpMode that must keep doing other things each loop (for example keep the follower holding the
+     * robot still, as a step between legs of a route). Call start() once, then update() every loop until it returns true. stop() at any time
+     * switches both motors off.
+     */
+    public void start() {
         timer.reset();
-        intake.intakeIn();
-        while (opMode.opModeIsActive() && !shoot.isTripped() && timer.seconds() < INTAKE_SEC) {
-            shoot.update();
-            intake.update();
-            opMode.telemetry.addData("state", "intake running: %.1f s left", Math.max(0, INTAKE_SEC - timer.seconds()));
-            opMode.telemetry.addData("shoot RPM", "%.0f (target %.0f)", shoot.getRpm(), Shoot.SHOOT_RPM);
-            opMode.telemetry.addData("intake RPM", "%.0f (target %.0f)", intake.getRpm(), Intake.INTAKE_RPM);
-            opMode.telemetry.update();
-            opMode.sleep(20);
-        }
+        shoot.spin();
+        phase = Phase.SPIN_UP;
+    }
 
-        // 3. Both off.
-        stop();
+    /** One loop of the step; returns true when it is finished (both motors are then off). */
+    public boolean update() {
+        switch (phase) {
+            case SPIN_UP: {
+                // 1. Shooter on. Wait at least SPIN_UP_MIN_SEC, and then until it is up to speed (but no longer than SPIN_UP_MAX_SEC).
+                shoot.update();
+                if (shoot.isTripped()) {
+                    // The safety cut-off stopped the shooter (see SHOOT PROBLEM): feeding the intake would be pointless, so the step ends.
+                    stop();
+                    phase = Phase.DONE;
+                    return true;
+                }
+                double t = timer.seconds();
+                if (t >= SPIN_UP_MIN_SEC && (t >= SPIN_UP_MAX_SEC || shoot.isAtSpeed())) {
+                    // 2. Intake on for INTAKE_SEC, shooter still spinning.
+                    timer.reset();
+                    intake.intakeIn();
+                    phase = Phase.FEED;
+                }
+                return false;
+            }
+            case FEED:
+                shoot.update();
+                intake.update();
+                if (shoot.isTripped() || timer.seconds() >= INTAKE_SEC) {
+                    // 3. Both off.
+                    stop();
+                    phase = Phase.DONE;
+                    return true;
+                }
+                return false;
+            case DONE:
+                return true;
+            default: // IDLE: not started
+                return false;
+        }
+    }
+
+    /** What the step is doing, for the screen. */
+    public String status() {
+        switch (phase) {
+            case SPIN_UP:
+                return String.format("spinning up the shooter: %.1f s", timer.seconds());
+            case FEED:
+                return String.format("intake running: %.1f s left", Math.max(0, INTAKE_SEC - timer.seconds()));
+            case DONE:
+                return "shoot step done";
+            default:
+                return "shoot step not started";
+        }
     }
 
     /** Switch the shooter and the intake off. Safe to call any time, any number of times. */
